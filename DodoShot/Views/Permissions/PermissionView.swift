@@ -1,15 +1,18 @@
 import SwiftUI
 import AppKit
 
-/// First-launch setup: asks for Screen Recording, the only permission DodoShot needs
+/// First-launch setup: asks for Screen Recording (required), then — only if macOS's own screenshot
+/// shortcuts would win — offers Accessibility so DodoShot can take ⌘⇧3/4/5 over (optional).
 struct PermissionOnboardingView: View {
     @Environment(\.settingsManager) private var settingsManager
     @Environment(\.permissionManager) private var permissionManager
     @State private var currentStep: PermissionStep = .screenRecording
+    @State private var skippedShortcuts = false
     let onComplete: () -> Void
 
     enum PermissionStep {
         case screenRecording
+        case shortcuts
         case complete
     }
 
@@ -24,6 +27,8 @@ struct PermissionOnboardingView: View {
             switch currentStep {
             case .screenRecording:
                 screenRecordingStep
+            case .shortcuts:
+                shortcutsStep
             case .complete:
                 completeStep
             }
@@ -40,10 +45,18 @@ struct PermissionOnboardingView: View {
         .onChange(of: permissionManager.isScreenRecordingGranted) {
             updateStep()
         }
+        .onChange(of: permissionManager.isAccessibilityGranted) {
+            updateStep()
+        }
     }
 
     private func updateStep() {
         guard permissionManager.isScreenRecordingGranted, currentStep != .complete else { return }
+        let shortcutsBlocked = !SystemShortcutConflicts.current(for: settingsManager.settings.hotkeys).isEmpty
+        if shortcutsBlocked && !skippedShortcuts {
+            currentStep = .shortcuts
+            return
+        }
         currentStep = .complete
         // Auto-close after a brief delay when complete
         Task {
@@ -69,7 +82,7 @@ struct PermissionOnboardingView: View {
                 Text("DodoShot setup")
                     .font(.system(size: 18, weight: .semibold))
 
-                Text("One permission and you're ready")
+                Text("Almost ready")
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
             }
@@ -143,6 +156,68 @@ struct PermissionOnboardingView: View {
             }
 
             Spacer()
+        }
+        .padding(20)
+    }
+
+    // MARK: - Shortcuts Step (optional)
+    private var shortcutsStep: some View {
+        VStack(spacing: 16) {
+            Spacer()
+
+            ZStack {
+                Circle()
+                    .fill(Color.blue.opacity(0.1))
+                    .frame(width: 80, height: 80)
+
+                Image(systemName: "keyboard")
+                    .font(.system(size: 36, weight: .medium))
+                    .foregroundStyle(.blue)
+            }
+
+            VStack(spacing: 8) {
+                Text("Use ⌘⇧3, ⌘⇧4 and ⌘⇧5 with DodoShot")
+                    .font(.system(size: 18, weight: .semibold))
+                    .multilineTextAlignment(.center)
+
+                Text("macOS uses these shortcuts for its own screenshot tool. Allow Accessibility and DodoShot takes them over — no other settings to change. You can skip this and pick different shortcuts in Settings › Hotkeys.")
+                    .font(.system(size: 13))
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: 360)
+            }
+
+            Spacer()
+
+            Button(action: permissionManager.requestAccessibilityPermission) {
+                HStack(spacing: 8) {
+                    Image(systemName: "hand.raised")
+                        .font(.system(size: 14, weight: .medium))
+                    Text("Allow Accessibility")
+                        .font(.system(size: 14, weight: .medium))
+                }
+                .foregroundStyle(.white)
+                .padding(.horizontal, 24)
+                .padding(.vertical, 12)
+                .background(RoundedRectangle(cornerRadius: 8).fill(Color.blue))
+            }
+            .buttonStyle(.plain)
+
+            Text("Enable DodoShot in Privacy & Security → Accessibility")
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+
+            Spacer()
+
+            Button("Skip for now") {
+                skippedShortcuts = true
+                updateStep()
+            }
+            .buttonStyle(.plain)
+            .font(.system(size: 13, weight: .medium))
+            .foregroundStyle(.blue)
+            .padding(.bottom, 8)
         }
         .padding(20)
     }

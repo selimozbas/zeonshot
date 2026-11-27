@@ -10,9 +10,11 @@ struct HotkeysSettingsTab: View {
         ScrollView {
             VStack(spacing: 24) {
                 if !conflicts.isEmpty {
-                    ShortcutConflictNotice(conflicts: conflicts) {
-                        settingsManager.settings.hotkeys = .optionShift
-                    }
+                    ShortcutConflictNotice(
+                        conflicts: conflicts,
+                        allowAccessibility: PermissionManager.shared.requestAccessibilityPermission,
+                        useAlternatives: { settingsManager.settings.hotkeys = .optionShift }
+                    )
                 }
 
                 // Shortcuts Section
@@ -57,6 +59,7 @@ struct HotkeysSettingsTab: View {
         // macOS's shortcuts can be turned off in System Settings while this tab is open
         .task {
             while !Task.isCancelled {
+                PermissionManager.shared.refreshAccessibility()
                 conflicts = SystemShortcutConflicts.current(for: settingsManager.settings.hotkeys)
                 try? await Task.sleep(for: .seconds(1))
             }
@@ -67,6 +70,7 @@ struct HotkeysSettingsTab: View {
 // MARK: - Shortcut Conflict Notice
 struct ShortcutConflictNotice: View {
     let conflicts: [Hotkey]
+    let allowAccessibility: () -> Void
     let useAlternatives: () -> Void
 
     var body: some View {
@@ -79,7 +83,7 @@ struct ShortcutConflictNotice: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("macOS is using \(conflicts.map(\.displayString).joined(separator: ", "))")
                         .font(.system(size: 12, weight: .semibold))
-                    Text("These shortcuts open the macOS screenshot tool instead of DodoShot. Use different shortcuts, or turn off the Screenshots shortcuts in Keyboard › Keyboard Shortcuts.")
+                    Text("These shortcuts open the macOS screenshot tool instead of DodoShot. Allow Accessibility so DodoShot can take them over, switch to other shortcuts, or turn off the Screenshots shortcuts in Keyboard › Keyboard Shortcuts.")
                         .font(.system(size: 11))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -87,9 +91,10 @@ struct ShortcutConflictNotice: View {
             }
 
             HStack(spacing: 8) {
-                Button("Use ⌥⇧3, ⌥⇧4, ⌥⇧5", action: useAlternatives)
+                Button("Allow Accessibility", action: allowAccessibility)
                     .buttonStyle(.borderedProminent)
-                Button("Open Keyboard Shortcuts", action: SystemShortcutConflicts.openKeyboardShortcutSettings)
+                Button("Use ⌥⇧3/4/5", action: useAlternatives)
+                Button("Keyboard Shortcuts…", action: SystemShortcutConflicts.openKeyboardShortcutSettings)
             }
             .controlSize(.small)
         }
@@ -173,7 +178,12 @@ struct HotkeyRow: View {
     }
 
     private func startRecording() {
-        HotkeyManager.shared.isSuspended = true
+        // With the event tap, ⌘⇧3/4/5 come here instead of opening the macOS screenshot tool
+        HotkeyManager.shared.recorder = { recorded in
+            hotkey = recorded
+            isRecording = false
+        }
+        // Without the tap (no Accessibility), keys still reach this window normally
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
             if event.keyCode == 53 { // ESC cancels
                 isRecording = false
@@ -199,7 +209,7 @@ struct HotkeyRow: View {
             NSEvent.removeMonitor(keyMonitor)
         }
         keyMonitor = nil
-        HotkeyManager.shared.isSuspended = false
+        HotkeyManager.shared.recorder = nil
     }
 }
 

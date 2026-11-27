@@ -23,6 +23,7 @@ Needs the one-time notary profile: `xcrun notarytool store-credentials DodoShotN
 **IMPORTANT:** Always reset permissions when deploying a new build to test the onboarding flow:
 ```bash
 tccutil reset ScreenCapture com.dodoshot.app
+tccutil reset Accessibility com.dodoshot.app
 ```
 
 Run the unit tests (Swift Testing, hosted in the app; `AppDelegate` skips its setup when `XCTestConfigurationFilePath` is set):
@@ -40,9 +41,9 @@ Native macOS menu bar app built with SwiftUI + AppKit. Runs as a menu bar item (
 
 - **ScreenCaptureService** — Central capture orchestrator. Manages area/window/fullscreen/scrolling/OCR/timed captures. Creates overlay windows per-screen, captures via ScreenCaptureKit (`ScreenCapturer` wraps `SCScreenshotManager`), and routes completed captures to the annotation editor.
 - **SettingsManager** — Persists `AppSettings` to UserDefaults as JSON. Settings auto-save on `didSet` and auto-apply appearance mode.
-- **HotkeyManager** — Global shortcuts via Carbon `RegisterEventHotKey`. Needs no permission and keeps working while another app holds Secure Keyboard Entry (a `CGEvent` tap goes blind then). macOS's own Screenshots shortcuts (⌘⇧3/4/5) still win while enabled; `SystemShortcutConflicts` detects that and Settings › Hotkeys offers fixes.
+- **HotkeyManager** — Global shortcuts, two layers. With Accessibility, a keyboard event tap sees presses before macOS, so ⌘⇧3/4/5 work without changing System Settings; it swallows what it handles. Always, Carbon `RegisterEventHotKey` (no permission) is registered as a fallback that keeps working while another app holds Secure Keyboard Entry (the tap goes blind then) but can't take combinations macOS has enabled. `SystemShortcutConflicts` reports a conflict only when the tap isn't available.
 - **FloatingWindowService** — Manages pinned always-on-top screenshot windows with opacity/click-through controls.
-- **PermissionManager** — Checks Screen Recording, the only permission the app needs.
+- **PermissionManager** — Screen Recording (required) and Accessibility (optional, for the event tap; setup offers it only when macOS's shortcuts would otherwise win).
 - **ScrollingCaptureService** — Auto-scrolls a window and stitches captures.
 - **OCRService** — Text extraction using Apple Vision framework (on-device, no API key).
 - **LLMService** — Optional AI descriptions via Anthropic or OpenAI API.
@@ -72,6 +73,7 @@ Native macOS menu bar app built with SwiftUI + AppKit. Runs as a menu bar item (
 ## Required macOS permissions
 
 - **Screen Recording** (`ScreenCapture`) — For ScreenCaptureKit
+- **Accessibility** (optional) — Lets the event tap take ⌘⇧3/4/5 ahead of macOS's screenshot shortcuts
 
 Onboarding polls every second until Screen Recording is granted; after that the app re-checks every 5 seconds, since macOS can revoke it.
 

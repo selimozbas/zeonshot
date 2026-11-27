@@ -3,13 +3,14 @@ import Observation
 import AppKit
 import ScreenCaptureKit
 
-/// Tracks the one permission DodoShot needs: Screen Recording. Global shortcuts are system hot keys
-/// and need no permission.
+/// Tracks Screen Recording, which DodoShot needs, and Accessibility, which is optional: it lets the
+/// keyboard event tap take ⌘⇧3/4/5 ahead of macOS's own screenshot shortcuts.
 @Observable
 final class PermissionManager {
     static let shared = PermissionManager()
 
     var isScreenRecordingGranted: Bool = false
+    var isAccessibilityGranted: Bool = AXIsProcessTrusted()
 
     private var monitorTask: Task<Void, Never>?
 
@@ -34,6 +35,22 @@ final class PermissionManager {
         if isScreenRecordingGranted != hasAccess {
             isScreenRecordingGranted = hasAccess
         }
+        refreshAccessibility()
+    }
+
+    func refreshAccessibility() {
+        let trusted = AXIsProcessTrusted()
+        if isAccessibilityGranted != trusted {
+            isAccessibilityGranted = trusted
+        }
+        if trusted {
+            HotkeyManager.shared.installEventTapIfPossible()
+        }
+    }
+
+    /// Shows the system prompt that leads to Privacy & Security › Accessibility
+    func requestAccessibilityPermission() {
+        _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
     }
 
     /// Opens Privacy & Security › Screen Recording and shows the system prompt

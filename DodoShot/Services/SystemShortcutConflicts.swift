@@ -1,8 +1,8 @@
 import AppKit
 
-/// macOS reserves some key combinations for its own screenshot tool. While those are enabled in
-/// System Settings › Keyboard › Keyboard Shortcuts › Screenshots, the system handles them before any
-/// app sees the key press. This only reads those settings; it never changes them.
+/// macOS reserves some key combinations for its own screenshot tool. With Accessibility, DodoShot's
+/// event tap sees those presses first; without it, macOS wins while its shortcuts are enabled in
+/// System Settings › Keyboard › Keyboard Shortcuts › Screenshots. This only reads those settings.
 enum SystemShortcutConflicts {
     /// IDs in `com.apple.symbolichotkeys` and the key combination each one uses
     private static let screenshotShortcuts: [(id: Int, keyCode: UInt16, modifiers: NSEvent.ModifierFlags)] = [
@@ -26,7 +26,9 @@ enum SystemShortcutConflicts {
         }
     }
 
+    /// Conflicts that actually stop a shortcut from reaching DodoShot right now
     static func current(for settings: HotkeySettings) -> [Hotkey] {
+        guard !HotkeyManager.shared.canOverrideSystemShortcuts else { return [] }
         let symbolic = UserDefaults(suiteName: "com.apple.symbolichotkeys")?.dictionary(forKey: "AppleSymbolicHotKeys")
         return conflicts(in: [settings.areaCapture, settings.windowCapture, settings.fullscreenCapture], symbolicHotkeys: symbolic)
     }
