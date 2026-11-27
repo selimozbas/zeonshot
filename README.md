@@ -104,7 +104,6 @@ DodoShot is a lightweight, native macOS screenshot application built with SwiftU
 ### Requirements
 - macOS 26.0 or later
 - Screen Recording permission
-- Accessibility permission (for global hotkeys)
 
 ### Homebrew (Recommended)
 ```bash

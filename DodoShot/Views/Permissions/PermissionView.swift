@@ -1,7 +1,7 @@
 import SwiftUI
 import AppKit
 
-/// Guided permission onboarding that requests permissions one at a time
+/// First-launch setup: asks for Screen Recording, the only permission DodoShot needs
 struct PermissionOnboardingView: View {
     @Environment(\.settingsManager) private var settingsManager
     @Environment(\.permissionManager) private var permissionManager
@@ -10,7 +10,6 @@ struct PermissionOnboardingView: View {
 
     enum PermissionStep {
         case screenRecording
-        case accessibility
         case complete
     }
 
@@ -25,8 +24,6 @@ struct PermissionOnboardingView: View {
             switch currentStep {
             case .screenRecording:
                 screenRecordingStep
-            case .accessibility:
-                accessibilityStep
             case .complete:
                 completeStep
             }
@@ -43,32 +40,15 @@ struct PermissionOnboardingView: View {
         .onChange(of: permissionManager.isScreenRecordingGranted) {
             updateStep()
         }
-        .onChange(of: permissionManager.isAccessibilityGranted) {
-            updateStep()
-        }
     }
 
     private func updateStep() {
-        let previousStep = currentStep
-        if !permissionManager.isScreenRecordingGranted {
-            currentStep = .screenRecording
-        } else if !permissionManager.isAccessibilityGranted {
-            currentStep = .accessibility
-            // If we just advanced from screen recording, navigate System Settings
-            // to Accessibility (it's still showing Screen Recording from step 1)
-            if previousStep == .screenRecording {
-                Task {
-                    try? await Task.sleep(for: .seconds(0.5))
-                    permissionManager.openAccessibilitySettings()
-                }
-            }
-        } else {
-            currentStep = .complete
-            // Auto-close after a brief delay when complete
-            Task {
-                try? await Task.sleep(for: .seconds(1.5))
-                onComplete()
-            }
+        guard permissionManager.isScreenRecordingGranted, currentStep != .complete else { return }
+        currentStep = .complete
+        // Auto-close after a brief delay when complete
+        Task {
+            try? await Task.sleep(for: .seconds(1.5))
+            onComplete()
         }
     }
 
@@ -89,35 +69,16 @@ struct PermissionOnboardingView: View {
                 Text("DodoShot setup")
                     .font(.system(size: 18, weight: .semibold))
 
-                Text("Step \(stepNumber) of 2")
+                Text("One permission and you're ready")
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
             }
 
             Spacer()
-
-            // Progress indicator
-            HStack(spacing: 6) {
-                Circle()
-                    .fill(permissionManager.isScreenRecordingGranted ? Color.green : Color.purple)
-                    .frame(width: 8, height: 8)
-
-                Circle()
-                    .fill(permissionManager.isAccessibilityGranted ? Color.green : (currentStep == .accessibility ? Color.purple : Color.gray.opacity(0.3)))
-                    .frame(width: 8, height: 8)
-            }
         }
         .padding(.horizontal, 20)
         .padding(.top, 44)
         .padding(.bottom, 16)
-    }
-
-    private var stepNumber: Int {
-        switch currentStep {
-        case .screenRecording: return 1
-        case .accessibility: return 2
-        case .complete: return 2
-        }
     }
 
     // MARK: - Screen Recording Step
@@ -182,84 +143,6 @@ struct PermissionOnboardingView: View {
             }
 
             Spacer()
-        }
-        .padding(20)
-    }
-
-    // MARK: - Accessibility Step
-    private var accessibilityStep: some View {
-        VStack(spacing: 16) {
-            Spacer()
-
-            // Icon
-            ZStack {
-                Circle()
-                    .fill(Color.blue.opacity(0.1))
-                    .frame(width: 80, height: 80)
-
-                Image(systemName: "keyboard")
-                    .font(.system(size: 36, weight: .medium))
-                    .foregroundStyle(.blue)
-            }
-
-            // Title and description
-            VStack(spacing: 8) {
-                Text("Accessibility")
-                    .font(.system(size: 20, weight: .semibold))
-
-                Text("DodoShot needs accessibility permission to enable global keyboard shortcuts.")
-                    .font(.system(size: 13))
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: 340)
-            }
-
-            Spacer()
-
-            // Primary action: reset stale entry and show system prompt
-            Button(action: {
-                permissionManager.resetAndRequestAccessibility()
-            }) {
-                HStack(spacing: 8) {
-                    Image(systemName: "hand.raised")
-                        .font(.system(size: 14, weight: .medium))
-                    Text("Grant accessibility permission")
-                        .font(.system(size: 14, weight: .medium))
-                }
-                .foregroundStyle(.white)
-                .padding(.horizontal, 24)
-                .padding(.vertical, 12)
-                .background(
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(Color.blue)
-                )
-            }
-            .buttonStyle(.plain)
-
-            // Secondary: open settings manually
-            Button(action: {
-                permissionManager.openAccessibilitySettings()
-            }) {
-                Text("Open system settings manually")
-                    .font(.system(size: 12))
-                    .foregroundStyle(.blue)
-            }
-            .buttonStyle(.plain)
-
-            Spacer()
-
-            // Continue button — AXIsProcessTrusted can't detect ad-hoc signed apps
-            Button(action: {
-                permissionManager.bypassAccessibility()
-                onComplete()
-            }) {
-                Text("I've enabled it, continue →")
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(.blue)
-            }
-            .buttonStyle(.plain)
-            .padding(.bottom, 8)
         }
         .padding(20)
     }
@@ -335,16 +218,15 @@ class PermissionOnboardingWindowController {
     private init() {}
 
     func showIfNeeded(completion: @escaping () -> Void) {
-        let permissionManager = PermissionManager.shared
-        permissionManager.checkPermissions()
-
-        // Only show if permissions are missing
-        guard !permissionManager.allPermissionsGranted else {
-            completion()
-            return
+        Task {
+            // Wait for the real answer; deciding on the initial `false` flashed setup on every launch
+            await PermissionManager.shared.refreshScreenRecordingPermission()
+            if PermissionManager.shared.allPermissionsGranted {
+                completion()
+            } else {
+                show(completion: completion)
+            }
         }
-
-        show(completion: completion)
     }
 
     func show(completion: @escaping () -> Void) {
@@ -392,18 +274,6 @@ class PermissionOnboardingWindowController {
     func close() {
         window?.close()
         window = nil
-    }
-}
-
-// MARK: - Legacy PermissionView (kept for compatibility)
-struct PermissionView: View {
-    @Environment(\.permissionManager) private var permissionManager
-    @Binding var isPresented: Bool
-
-    var body: some View {
-        PermissionOnboardingView {
-            isPresented = false
-        }
     }
 }
 

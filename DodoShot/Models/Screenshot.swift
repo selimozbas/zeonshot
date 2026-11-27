@@ -757,7 +757,9 @@ struct DodoShotProject: Codable {
         guard let originalImage = NSImage(data: imageData) else { return nil }
 
         let iconSize: CGFloat = 512
-        let rendered = NSImage.rendered(size: NSSize(width: iconSize, height: iconSize), scale: 2) { _ in
+        // A drawing handler (not a fixed bitmap) lets Icon Services render each icon size itself;
+        // handing it a bitmap makes it log a fault while building the icns.
+        return NSImage(size: NSSize(width: iconSize, height: iconSize), flipped: false) { _ in
             // Calculate aspect-fit size
             let originalSize = originalImage.size
             let scale = min(iconSize / originalSize.width, iconSize / originalSize.height)
@@ -784,8 +786,8 @@ struct DodoShotProject: Codable {
             let clipPath = NSBezierPath(roundedRect: imageRect, xRadius: 12, yRadius: 12)
             clipPath.addClip()
             originalImage.draw(in: imageRect, from: .zero, operation: .sourceOver, fraction: 1.0)
+            return true
         }
-        return rendered
     }
 
     /// Load project from file
