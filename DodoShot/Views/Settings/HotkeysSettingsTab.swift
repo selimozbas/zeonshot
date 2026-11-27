@@ -4,10 +4,18 @@ import AppKit
 // MARK: - Hotkeys Settings
 struct HotkeysSettingsTab: View {
     @Environment(\.settingsManager) private var settingsManager
+    @State private var conflicts: [Hotkey] = []
+    @State private var accessibilityGranted = AXIsProcessTrusted()
 
     var body: some View {
         ScrollView {
             VStack(spacing: 24) {
+                if !conflicts.isEmpty {
+                    ShortcutConflictNotice(conflicts: conflicts) {
+                        settingsManager.settings.hotkeys = .optionShift
+                    }
+                }
+
                 // Shortcuts Section
                 SettingsSection(
                     icon: "keyboard",
@@ -44,11 +52,59 @@ struct HotkeysSettingsTab: View {
                     }
                 }
 
-                // Permissions notice
-                PermissionsNotice()
+                if !accessibilityGranted {
+                    PermissionsNotice()
+                }
             }
             .padding(20)
         }
+        // Both can change in System Settings while this tab is open
+        .task {
+            while !Task.isCancelled {
+                conflicts = SystemShortcutConflicts.current(for: settingsManager.settings.hotkeys)
+                accessibilityGranted = AXIsProcessTrusted()
+                try? await Task.sleep(for: .seconds(1))
+            }
+        }
+    }
+}
+
+// MARK: - Shortcut Conflict Notice
+struct ShortcutConflictNotice: View {
+    let conflicts: [Hotkey]
+    let useAlternatives: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .font(.system(size: 18))
+                    .foregroundStyle(.yellow)
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("macOS is using \(conflicts.map(\.displayString).joined(separator: ", "))")
+                        .font(.system(size: 12, weight: .semibold))
+                    Text("These shortcuts open the macOS screenshot tool instead of DodoShot. Use different shortcuts, or turn off the Screenshots shortcuts in Keyboard › Keyboard Shortcuts.")
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+
+            HStack(spacing: 8) {
+                Button("Use ⌥⇧3, ⌥⇧4, ⌥⇧5", action: useAlternatives)
+                    .buttonStyle(.borderedProminent)
+                Button("Open Keyboard Shortcuts", action: SystemShortcutConflicts.openKeyboardShortcutSettings)
+            }
+            .controlSize(.small)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(Color.yellow.opacity(0.1))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.yellow.opacity(0.3), lineWidth: 1))
+        )
     }
 }
 

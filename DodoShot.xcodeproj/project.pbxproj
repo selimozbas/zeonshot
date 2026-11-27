@@ -62,6 +62,8 @@
 		TB0000000000000000000006 /* SensitiveDataDetectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF0000000000000000000006 /* SensitiveDataDetectorTests.swift */; };
 		TB0000000000000000000007 /* RedactionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF0000000000000000000007 /* RedactionTests.swift */; };
 		TB0000000000000000000008 /* EditorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF0000000000000000000008 /* EditorTests.swift */; };
+		EAD719CE042E2DE08107FDCD /* SystemShortcutConflicts.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAD719CE042E2DE08107FDCD /* SystemShortcutConflicts.swift */; };
+		TB0000000000000000000009 /* ShortcutConflictTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF0000000000000000000009 /* ShortcutConflictTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -134,6 +136,8 @@
 		TF0000000000000000000006 /* SensitiveDataDetectorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensitiveDataDetectorTests.swift; sourceTree = "<group>"; };
 		TF0000000000000000000007 /* RedactionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RedactionTests.swift; sourceTree = "<group>"; };
 		TF0000000000000000000008 /* EditorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorTests.swift; sourceTree = "<group>"; };
+		FAD719CE042E2DE08107FDCD /* SystemShortcutConflicts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SystemShortcutConflicts.swift"; sourceTree = "<group>"; };
+		TF0000000000000000000009 /* ShortcutConflictTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutConflictTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -216,6 +220,7 @@
 			children = (
 				B000000004 /* ScreenCaptureService.swift */,
 				SCB000001 /* ScreenCapturer.swift */,
+				FAD719CE042E2DE08107FDCD /* SystemShortcutConflicts.swift */,
 				FE798DAA127735142DC9CD0E /* SensitiveDataDetector.swift */,
 				FC82F2387CDE861040210282 /* Redactor.swift */,
 				B000000005 /* SettingsManager.swift */,
@@ -324,6 +329,7 @@
 				TF0000000000000000000003 /* ImageTests.swift */,
 				TF0000000000000000000004 /* ProjectFileTests.swift */,
 				TF0000000000000000000005 /* AnnotationRendererTests.swift */,
+				TF0000000000000000000009 /* ShortcutConflictTests.swift */,
 				TF0000000000000000000008 /* EditorTests.swift */,
 				TF0000000000000000000007 /* RedactionTests.swift */,
 				TF0000000000000000000006 /* SensitiveDataDetectorTests.swift */,
@@ -469,6 +475,7 @@
 				IFA000001 /* ImageFormatAnalyzer.swift in Sources */,
 				LAA000001 /* LaunchAtLoginManager.swift in Sources */,
 				SCA000001 /* ScreenCapturer.swift in Sources */,
+				EAD719CE042E2DE08107FDCD /* SystemShortcutConflicts.swift in Sources */,
 				EE798DAA127735142DC9CD0E /* SensitiveDataDetector.swift in Sources */,
 				EC82F2387CDE861040210282 /* Redactor.swift in Sources */,
 				WH2A3B4C5D6E7F8A9B0C1D2E /* WelcomeHUDView.swift in Sources */,
@@ -484,6 +491,7 @@
 				TB0000000000000000000003 /* ImageTests.swift in Sources */,
 				TB0000000000000000000004 /* ProjectFileTests.swift in Sources */,
 				TB0000000000000000000005 /* AnnotationRendererTests.swift in Sources */,
+				TB0000000000000000000009 /* ShortcutConflictTests.swift in Sources */,
 				TB0000000000000000000008 /* EditorTests.swift in Sources */,
 				TB0000000000000000000007 /* RedactionTests.swift in Sources */,
 				TB0000000000000000000006 /* SensitiveDataDetectorTests.swift in Sources */,
@@ -627,7 +635,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 8SRW3TAJYW;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_ASSET_PATHS = "";
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
@@ -640,7 +648,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 2.3.0;
+				MARKETING_VERSION = 2.3.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.dodoshot.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -660,7 +668,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 8SRW3TAJYW;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEVELOPMENT_ASSET_PATHS = "";
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
@@ -673,7 +681,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 2.3.0;
+				MARKETING_VERSION = 2.3.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.dodoshot.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;

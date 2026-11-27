@@ -9,6 +9,10 @@ struct MenuBarView: View {
             // Header
             headerSection
 
+            if !shortcutConflicts.isEmpty {
+                shortcutConflictBanner
+            }
+
             // Main capture options (prominent)
             mainCaptureSection
 
@@ -35,6 +39,41 @@ struct MenuBarView: View {
             }
         )
         .preferredColorScheme(.dark)
+    }
+
+    private var shortcutConflicts: [Hotkey] {
+        SystemShortcutConflicts.current(for: settingsManager.settings.hotkeys)
+    }
+
+    /// The default ⌘⇧3/4/5 silently open macOS's tool while its own shortcuts are on
+    private var shortcutConflictBanner: some View {
+        Button {
+            UserDefaults.standard.set(SettingsView.shortcutsTab, forKey: SettingsView.selectedTabKey)
+            AppDelegate.current?.closePopover {
+                AppDelegate.current?.openSettingsWindow()
+            }
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .foregroundStyle(.yellow)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("\(shortcutConflicts.map(\.displayString).joined(separator: ", ")) open the macOS screenshot tool")
+                        .font(.system(size: 11, weight: .semibold))
+                    Text("Click to fix")
+                        .font(.system(size: 10))
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(.secondary)
+            }
+            .padding(10)
+            .background(RoundedRectangle(cornerRadius: 8).fill(Color.yellow.opacity(0.12)))
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 12)
+        .padding(.bottom, 8)
     }
 
     // MARK: - Header

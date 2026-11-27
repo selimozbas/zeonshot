@@ -3,6 +3,14 @@ import AppKit
 
 // MARK: - About Tab
 struct AboutTab: View {
+    /// "2.3.0 (5)" from the bundle, so it can't drift from the real build
+    static var appVersion: String {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "?"
+        guard let build = info?["CFBundleVersion"] as? String else { return version }
+        return "\(version) (\(build))"
+    }
+
     @State private var isHoveredGitHub = false
 
     var body: some View {
@@ -48,7 +56,7 @@ struct AboutTab: View {
                 Text("DodoShot")
                     .font(.system(size: 28, weight: .bold))
 
-                Text(L10n.Settings.version("1.2.1"))
+                Text(L10n.Settings.version(Self.appVersion))
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 12)

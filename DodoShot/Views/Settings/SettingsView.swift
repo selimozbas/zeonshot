@@ -2,7 +2,10 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(\.settingsManager) private var settingsManager
-    @State private var selectedTab = 0
+    @AppStorage(SettingsView.selectedTabKey) private var selectedTab = 0
+
+    static let selectedTabKey = "selectedSettingsTab"
+    static let shortcutsTab = 1
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -12,17 +15,23 @@ struct SettingsView: View {
                 }
                 .tag(0)
 
+            HotkeysSettingsTab()
+                .tabItem {
+                    Label(L10n.Settings.hotkeys, systemImage: "keyboard")
+                }
+                .tag(SettingsView.shortcutsTab)
+
             AISettingsTab()
                 .tabItem {
                     Label(L10n.Settings.ai, systemImage: "sparkles")
                 }
-                .tag(1)
+                .tag(2)
 
             AboutTab()
                 .tabItem {
                     Label(L10n.Settings.about, systemImage: "info.circle")
                 }
-                .tag(2)
+                .tag(3)
         }
         .frame(width: 520, height: 420)
     }
