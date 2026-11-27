@@ -1,0 +1,721 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A000000001 /* DodoShotApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B000000001 /* DodoShotApp.swift */; };
+		A000000002 /* Screenshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = B000000002 /* Screenshot.swift */; };
+		A000000003 /* MenuBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B000000003 /* MenuBarView.swift */; };
+		A000000004 /* ScreenCaptureService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B000000004 /* ScreenCaptureService.swift */; };
+		A000000005 /* SettingsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B000000005 /* SettingsManager.swift */; };
+		A000000006 /* HotkeyManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B000000006 /* HotkeyManager.swift */; };
+		A000000007 /* AreaSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B000000007 /* AreaSelectionView.swift */; };
+		A000000008 /* WindowSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B000000008 /* WindowSelectionView.swift */; };
+		A000000010 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B000000010 /* SettingsView.swift */; };
+		A000000011 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B000000011 /* Assets.xcassets */; };
+		A000000012 /* AnnotationEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B000000014 /* AnnotationEditorView.swift */; };
+		A000000013 /* OCRService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B000000015 /* OCRService.swift */; };
+		A000000014 /* LLMService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B000000016 /* LLMService.swift */; };
+		IFA000001 /* ImageFormatAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = IFB000001 /* ImageFormatAnalyzer.swift */; };
+		LAA000001 /* LaunchAtLoginManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = LAB000001 /* LaunchAtLoginManager.swift */; };
+		SCA000001 /* ScreenCapturer.swift in Sources */ = {isa = PBXBuildFile; fileRef = SCB000001 /* ScreenCapturer.swift */; };
+		A000000015 /* PermissionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B000000017 /* PermissionManager.swift */; };
+		A000000016 /* PermissionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B000000018 /* PermissionView.swift */; };
+		CFEB125692C81C032D338DE1 /* ScrollingCaptureService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9B6EC90117531A792E155A3 /* ScrollingCaptureService.swift */; };
+		F2A3B4C5D6E7F8A9B0C1D2E3 /* FloatingWindowService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1A2B3C4D5E6F7A8B9C0D1E2 /* FloatingWindowService.swift */; };
+		M2A3B4C5D6E7F8A9B0C1D2E3 /* MeasurementService.swift in Sources */ = {isa = PBXBuildFile; fileRef = M1A2B3C4D5E6F7A8B9C0D1E2 /* MeasurementService.swift */; };
+		H2A3B4C5D6E7F8A9B0C1D2E3 /* CaptureHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = H1A2B3C4D5E6F7A8B9C0D1E2 /* CaptureHistoryView.swift */; };
+		L1A2B3C4D5E6F7A8B9C0D1E2 /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = L0A1B2C3D4E5F6A7B8C9D0E1 /* Localization.swift */; };
+		VEB1A2B3C4D5E6F7A8B9C0D1 /* VisualEffectBlur.swift in Sources */ = {isa = PBXBuildFile; fileRef = VEB0A1B2C3D4E5F6A7B8C9D0 /* VisualEffectBlur.swift */; };
+		W1A2B3C4D5E6F7A8B9C0D1E2 /* WindowInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = W0A1B2C3D4E5F6A7B8C9D0E1 /* WindowInfo.swift */; };
+		WH2A3B4C5D6E7F8A9B0C1D2E /* WelcomeHUDView.swift in Sources */ = {isa = PBXBuildFile; fileRef = WH1A2B3C4D5E6F7A8B9C0D1E /* WelcomeHUDView.swift */; };
+		E4F54FDC8CED9D4F498F58F1 /* NSImage+Rendering.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4F54FDC8CED9D4F498F58F1 /* NSImage+Rendering.swift */; };
+		EE7B4EF2BA92637F2EF2AD42 /* Logger+DodoShot.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE7B4EF2BA92637F2EF2AD42 /* Logger+DodoShot.swift */; };
+		LC2A3B4C5D6E7F8A9B0C1D2E /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = LC1A2B3C4D5E6F7A8B9C0D1E /* Localizable.xcstrings */; };
+		IP2A3B4C5D6E7F8A9B0C1D2E /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = IP1A2B3C4D5E6F7A8B9C0D1E /* InfoPlist.xcstrings */; };
+		EA9083E9F5E1AE49808F0B4A /* AnnotationEditorWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA9083E9F5E1AE49808F0B4A /* AnnotationEditorWindowController.swift */; };
+		E43498B25D82B223CB557C27 /* AnnotationToolbarComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = F43498B25D82B223CB557C27 /* AnnotationToolbarComponents.swift */; };
+		EE003D22781CC89E049F0DC9 /* AnnotationCanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE003D22781CC89E049F0DC9 /* AnnotationCanvasView.swift */; };
+		EEF3205BCB09535BD128511F /* BackdropStyles.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEF3205BCB09535BD128511F /* BackdropStyles.swift */; };
+		ED057DCF0D3CD0D4C4120934 /* ScrollWheelZoom.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD057DCF0D3CD0D4C4120934 /* ScrollWheelZoom.swift */; };
+		TB0000000000000000000001 /* SettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF0000000000000000000001 /* SettingsTests.swift */; };
+		TB0000000000000000000002 /* HotkeyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF0000000000000000000002 /* HotkeyTests.swift */; };
+		TB0000000000000000000003 /* ImageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF0000000000000000000003 /* ImageTests.swift */; };
+		TB0000000000000000000004 /* ProjectFileTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF0000000000000000000004 /* ProjectFileTests.swift */; };
+		EC84801D4ED3F909D8FBC8B5 /* EnvironmentValues+Services.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC84801D4ED3F909D8FBC8B5 /* EnvironmentValues+Services.swift */; };
+		EBB0250FEDE4696D0CCC8811 /* NSAlert+Presentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBB0250FEDE4696D0CCC8811 /* NSAlert+Presentation.swift */; };
+		E9F9390EB5097FE2E6E30AA4 /* AnnotationRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9F9390EB5097FE2E6E30AA4 /* AnnotationRenderer.swift */; };
+		E6AB6B276CAE4DF0D2009BD9 /* GeneralSettingsTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6AB6B276CAE4DF0D2009BD9 /* GeneralSettingsTab.swift */; };
+		E24F2FBD94E764706711B2AF /* HotkeysSettingsTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = F24F2FBD94E764706711B2AF /* HotkeysSettingsTab.swift */; };
+		E5D763B71CB81D2A5022306C /* AISettingsTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5D763B71CB81D2A5022306C /* AISettingsTab.swift */; };
+		E4829AE796040876269FB7E4 /* AboutTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4829AE796040876269FB7E4 /* AboutTab.swift */; };
+		TB0000000000000000000005 /* AnnotationRendererTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF0000000000000000000005 /* AnnotationRendererTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		T000000002 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = E000000002 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E000000001;
+			remoteInfo = DodoShot;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		B000000000 /* DodoShot.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DodoShot.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B000000001 /* DodoShotApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DodoShotApp.swift; sourceTree = "<group>"; };
+		B000000002 /* Screenshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Screenshot.swift; sourceTree = "<group>"; };
+		B000000003 /* MenuBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarView.swift; sourceTree = "<group>"; };
+		B000000004 /* ScreenCaptureService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenCaptureService.swift; sourceTree = "<group>"; };
+		B000000005 /* SettingsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsManager.swift; sourceTree = "<group>"; };
+		B000000006 /* HotkeyManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotkeyManager.swift; sourceTree = "<group>"; };
+		B000000007 /* AreaSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AreaSelectionView.swift; sourceTree = "<group>"; };
+		B000000008 /* WindowSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowSelectionView.swift; sourceTree = "<group>"; };
+		B000000010 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		B000000011 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B000000012 /* DodoShot.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = DodoShot.entitlements; sourceTree = "<group>"; };
+		B000000013 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B000000014 /* AnnotationEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnnotationEditorView.swift; sourceTree = "<group>"; };
+		B000000015 /* OCRService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCRService.swift; sourceTree = "<group>"; };
+		B000000016 /* LLMService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LLMService.swift; sourceTree = "<group>"; };
+		IFB000001 /* ImageFormatAnalyzer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageFormatAnalyzer.swift; sourceTree = "<group>"; };
+		LAB000001 /* LaunchAtLoginManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchAtLoginManager.swift; sourceTree = "<group>"; };
+		SCB000001 /* ScreenCapturer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenCapturer.swift; sourceTree = "<group>"; };
+		B000000017 /* PermissionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionManager.swift; sourceTree = "<group>"; };
+		B000000018 /* PermissionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionView.swift; sourceTree = "<group>"; };
+		A9B6EC90117531A792E155A3 /* ScrollingCaptureService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrollingCaptureService.swift; sourceTree = "<group>"; };
+		F1A2B3C4D5E6F7A8B9C0D1E2 /* FloatingWindowService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FloatingWindowService.swift; sourceTree = "<group>"; };
+		M1A2B3C4D5E6F7A8B9C0D1E2 /* MeasurementService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeasurementService.swift; sourceTree = "<group>"; };
+		H1A2B3C4D5E6F7A8B9C0D1E2 /* CaptureHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureHistoryView.swift; sourceTree = "<group>"; };
+		L0A1B2C3D4E5F6A7B8C9D0E1 /* Localization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Localization.swift; sourceTree = "<group>"; };
+		VEB0A1B2C3D4E5F6A7B8C9D0 /* VisualEffectBlur.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisualEffectBlur.swift; sourceTree = "<group>"; };
+		W0A1B2C3D4E5F6A7B8C9D0E1 /* WindowInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowInfo.swift; sourceTree = "<group>"; };
+		WH1A2B3C4D5E6F7A8B9C0D1E /* WelcomeHUDView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeHUDView.swift; sourceTree = "<group>"; };
+		F4F54FDC8CED9D4F498F58F1 /* NSImage+Rendering.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NSImage+Rendering.swift"; sourceTree = "<group>"; };
+		FE7B4EF2BA92637F2EF2AD42 /* Logger+DodoShot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Logger+DodoShot.swift"; sourceTree = "<group>"; };
+		LC1A2B3C4D5E6F7A8B9C0D1E /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		IP1A2B3C4D5E6F7A8B9C0D1E /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		FA9083E9F5E1AE49808F0B4A /* AnnotationEditorWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AnnotationEditorWindowController.swift"; sourceTree = "<group>"; };
+		F43498B25D82B223CB557C27 /* AnnotationToolbarComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AnnotationToolbarComponents.swift"; sourceTree = "<group>"; };
+		FE003D22781CC89E049F0DC9 /* AnnotationCanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AnnotationCanvasView.swift"; sourceTree = "<group>"; };
+		FEF3205BCB09535BD128511F /* BackdropStyles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BackdropStyles.swift"; sourceTree = "<group>"; };
+		FD057DCF0D3CD0D4C4120934 /* ScrollWheelZoom.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ScrollWheelZoom.swift"; sourceTree = "<group>"; };
+		TF0000000000000000000001 /* SettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTests.swift; sourceTree = "<group>"; };
+		TF0000000000000000000002 /* HotkeyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotkeyTests.swift; sourceTree = "<group>"; };
+		TF0000000000000000000003 /* ImageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageTests.swift; sourceTree = "<group>"; };
+		TF0000000000000000000004 /* ProjectFileTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectFileTests.swift; sourceTree = "<group>"; };
+		T000000001 /* DodoShotTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DodoShotTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		FC84801D4ED3F909D8FBC8B5 /* EnvironmentValues+Services.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "EnvironmentValues+Services.swift"; sourceTree = "<group>"; };
+		FBB0250FEDE4696D0CCC8811 /* NSAlert+Presentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NSAlert+Presentation.swift"; sourceTree = "<group>"; };
+		F9F9390EB5097FE2E6E30AA4 /* AnnotationRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AnnotationRenderer.swift"; sourceTree = "<group>"; };
+		F6AB6B276CAE4DF0D2009BD9 /* GeneralSettingsTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GeneralSettingsTab.swift"; sourceTree = "<group>"; };
+		F24F2FBD94E764706711B2AF /* HotkeysSettingsTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HotkeysSettingsTab.swift"; sourceTree = "<group>"; };
+		F5D763B71CB81D2A5022306C /* AISettingsTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AISettingsTab.swift"; sourceTree = "<group>"; };
+		F4829AE796040876269FB7E4 /* AboutTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AboutTab.swift"; sourceTree = "<group>"; };
+		TF0000000000000000000005 /* AnnotationRendererTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnnotationRendererTests.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		C000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		T000000021 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		D000000001 = {
+			isa = PBXGroup;
+			children = (
+				D000000002 /* DodoShot */,
+				T000000004 /* DodoShotTests */,
+				D000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		D000000002 /* DodoShot */ = {
+			isa = PBXGroup;
+			children = (
+				B000000001 /* DodoShotApp.swift */,
+				D000000004 /* Models */,
+				D000000005 /* Views */,
+				D000000006 /* Services */,
+				EXT000001 /* Extensions */,
+				D000000007 /* Resources */,
+				B000000012 /* DodoShot.entitlements */,
+				B000000013 /* Info.plist */,
+			);
+			path = DodoShot;
+			sourceTree = "<group>";
+		};
+		D000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B000000000 /* DodoShot.app */,
+				T000000001 /* DodoShotTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		D000000004 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				B000000002 /* Screenshot.swift */,
+				W0A1B2C3D4E5F6A7B8C9D0E1 /* WindowInfo.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		D000000005 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				B000000003 /* MenuBarView.swift */,
+				D000000008 /* Capture */,
+				D000000009 /* Overlay */,
+				D000000010 /* Settings */,
+				D000000011 /* Annotation */,
+				D000000012 /* Permissions */,
+				H3A4B5C6D7E8F9A0B1C2D3E4 /* History */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		D000000006 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				B000000004 /* ScreenCaptureService.swift */,
+				SCB000001 /* ScreenCapturer.swift */,
+				B000000005 /* SettingsManager.swift */,
+				B000000006 /* HotkeyManager.swift */,
+				B000000015 /* OCRService.swift */,
+				B000000016 /* LLMService.swift */,
+				B000000017 /* PermissionManager.swift */,
+				A9B6EC90117531A792E155A3 /* ScrollingCaptureService.swift */,
+				F1A2B3C4D5E6F7A8B9C0D1E2 /* FloatingWindowService.swift */,
+				M1A2B3C4D5E6F7A8B9C0D1E2 /* MeasurementService.swift */,
+				IFB000001 /* ImageFormatAnalyzer.swift */,
+				LAB000001 /* LaunchAtLoginManager.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		D000000007 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				LC1A2B3C4D5E6F7A8B9C0D1E /* Localizable.xcstrings */,
+				IP1A2B3C4D5E6F7A8B9C0D1E /* InfoPlist.xcstrings */,
+				B000000011 /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		D000000008 /* Capture */ = {
+			isa = PBXGroup;
+			children = (
+				B000000007 /* AreaSelectionView.swift */,
+				B000000008 /* WindowSelectionView.swift */,
+			);
+			path = Capture;
+			sourceTree = "<group>";
+		};
+		D000000009 /* Overlay */ = {
+			isa = PBXGroup;
+			children = (
+				WH1A2B3C4D5E6F7A8B9C0D1E /* WelcomeHUDView.swift */,
+			);
+			path = Overlay;
+			sourceTree = "<group>";
+		};
+		D000000010 /* Settings */ = {
+			isa = PBXGroup;
+			children = (
+				B000000010 /* SettingsView.swift */,
+				F4829AE796040876269FB7E4 /* AboutTab.swift */,
+				F5D763B71CB81D2A5022306C /* AISettingsTab.swift */,
+				F24F2FBD94E764706711B2AF /* HotkeysSettingsTab.swift */,
+				F6AB6B276CAE4DF0D2009BD9 /* GeneralSettingsTab.swift */,
+			);
+			path = Settings;
+			sourceTree = "<group>";
+		};
+		D000000011 /* Annotation */ = {
+			isa = PBXGroup;
+			children = (
+				B000000014 /* AnnotationEditorView.swift */,
+				F9F9390EB5097FE2E6E30AA4 /* AnnotationRenderer.swift */,
+				FD057DCF0D3CD0D4C4120934 /* ScrollWheelZoom.swift */,
+				FEF3205BCB09535BD128511F /* BackdropStyles.swift */,
+				FE003D22781CC89E049F0DC9 /* AnnotationCanvasView.swift */,
+				F43498B25D82B223CB557C27 /* AnnotationToolbarComponents.swift */,
+				FA9083E9F5E1AE49808F0B4A /* AnnotationEditorWindowController.swift */,
+			);
+			path = Annotation;
+			sourceTree = "<group>";
+		};
+		D000000012 /* Permissions */ = {
+			isa = PBXGroup;
+			children = (
+				B000000018 /* PermissionView.swift */,
+			);
+			path = Permissions;
+			sourceTree = "<group>";
+		};
+		H3A4B5C6D7E8F9A0B1C2D3E4 /* History */ = {
+			isa = PBXGroup;
+			children = (
+				H1A2B3C4D5E6F7A8B9C0D1E2 /* CaptureHistoryView.swift */,
+			);
+			path = History;
+			sourceTree = "<group>";
+		};
+		EXT000001 /* Extensions */ = {
+			isa = PBXGroup;
+			children = (
+				L0A1B2C3D4E5F6A7B8C9D0E1 /* Localization.swift */,
+				VEB0A1B2C3D4E5F6A7B8C9D0 /* VisualEffectBlur.swift */,
+				FBB0250FEDE4696D0CCC8811 /* NSAlert+Presentation.swift */,
+				FC84801D4ED3F909D8FBC8B5 /* EnvironmentValues+Services.swift */,
+				FE7B4EF2BA92637F2EF2AD42 /* Logger+DodoShot.swift */,
+				F4F54FDC8CED9D4F498F58F1 /* NSImage+Rendering.swift */,
+			);
+			path = Extensions;
+			sourceTree = "<group>";
+		};
+		T000000004 /* DodoShotTests */ = {
+			isa = PBXGroup;
+			children = (
+				TF0000000000000000000001 /* SettingsTests.swift */,
+				TF0000000000000000000002 /* HotkeyTests.swift */,
+				TF0000000000000000000003 /* ImageTests.swift */,
+				TF0000000000000000000004 /* ProjectFileTests.swift */,
+				TF0000000000000000000005 /* AnnotationRendererTests.swift */,
+			);
+			path = DodoShotTests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		E000000001 /* DodoShot */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F000000003 /* Build configuration list for PBXNativeTarget "DodoShot" */;
+			buildPhases = (
+				C000000002 /* Sources */,
+				C000000001 /* Frameworks */,
+				C000000003 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = DodoShot;
+			productName = DodoShot;
+			productReference = B000000000 /* DodoShot.app */;
+			productType = "com.apple.product-type.application";
+		};
+		T000000010 /* DodoShotTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = T000000032 /* Build configuration list for PBXNativeTarget "DodoShotTests" */;
+			buildPhases = (
+				T000000020 /* Sources */,
+				T000000021 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				T000000003 /* PBXTargetDependency */,
+			);
+			name = DodoShotTests;
+			productName = DodoShotTests;
+			productReference = T000000001 /* DodoShotTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		E000000002 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					E000000001 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+					T000000010 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = E000000001;
+					};
+				};
+			};
+			buildConfigurationList = F000000001 /* Build configuration list for PBXProject "DodoShot" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+				tr,
+				fr,
+				es,
+				de,
+			);
+			mainGroup = D000000001;
+			productRefGroup = D000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				E000000001 /* DodoShot */,
+				T000000010 /* DodoShotTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		C000000003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A000000011 /* Assets.xcassets in Resources */,
+				LC2A3B4C5D6E7F8A9B0C1D2E /* Localizable.xcstrings in Resources */,
+				IP2A3B4C5D6E7F8A9B0C1D2E /* InfoPlist.xcstrings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		C000000002 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A000000001 /* DodoShotApp.swift in Sources */,
+				A000000002 /* Screenshot.swift in Sources */,
+				A000000003 /* MenuBarView.swift in Sources */,
+				A000000004 /* ScreenCaptureService.swift in Sources */,
+				A000000005 /* SettingsManager.swift in Sources */,
+				A000000006 /* HotkeyManager.swift in Sources */,
+				A000000007 /* AreaSelectionView.swift in Sources */,
+				A000000008 /* WindowSelectionView.swift in Sources */,
+				A000000010 /* SettingsView.swift in Sources */,
+				E4829AE796040876269FB7E4 /* AboutTab.swift in Sources */,
+				E5D763B71CB81D2A5022306C /* AISettingsTab.swift in Sources */,
+				E24F2FBD94E764706711B2AF /* HotkeysSettingsTab.swift in Sources */,
+				E6AB6B276CAE4DF0D2009BD9 /* GeneralSettingsTab.swift in Sources */,
+				A000000012 /* AnnotationEditorView.swift in Sources */,
+				E9F9390EB5097FE2E6E30AA4 /* AnnotationRenderer.swift in Sources */,
+				ED057DCF0D3CD0D4C4120934 /* ScrollWheelZoom.swift in Sources */,
+				EEF3205BCB09535BD128511F /* BackdropStyles.swift in Sources */,
+				EE003D22781CC89E049F0DC9 /* AnnotationCanvasView.swift in Sources */,
+				E43498B25D82B223CB557C27 /* AnnotationToolbarComponents.swift in Sources */,
+				EA9083E9F5E1AE49808F0B4A /* AnnotationEditorWindowController.swift in Sources */,
+				A000000013 /* OCRService.swift in Sources */,
+				A000000014 /* LLMService.swift in Sources */,
+				A000000015 /* PermissionManager.swift in Sources */,
+				A000000016 /* PermissionView.swift in Sources */,
+				CFEB125692C81C032D338DE1 /* ScrollingCaptureService.swift in Sources */,
+				F2A3B4C5D6E7F8A9B0C1D2E3 /* FloatingWindowService.swift in Sources */,
+				M2A3B4C5D6E7F8A9B0C1D2E3 /* MeasurementService.swift in Sources */,
+				H2A3B4C5D6E7F8A9B0C1D2E3 /* CaptureHistoryView.swift in Sources */,
+				L1A2B3C4D5E6F7A8B9C0D1E2 /* Localization.swift in Sources */,
+				VEB1A2B3C4D5E6F7A8B9C0D1 /* VisualEffectBlur.swift in Sources */,
+				EBB0250FEDE4696D0CCC8811 /* NSAlert+Presentation.swift in Sources */,
+				EC84801D4ED3F909D8FBC8B5 /* EnvironmentValues+Services.swift in Sources */,
+				EE7B4EF2BA92637F2EF2AD42 /* Logger+DodoShot.swift in Sources */,
+				E4F54FDC8CED9D4F498F58F1 /* NSImage+Rendering.swift in Sources */,
+				W1A2B3C4D5E6F7A8B9C0D1E2 /* WindowInfo.swift in Sources */,
+				IFA000001 /* ImageFormatAnalyzer.swift in Sources */,
+				LAA000001 /* LaunchAtLoginManager.swift in Sources */,
+				SCA000001 /* ScreenCapturer.swift in Sources */,
+				WH2A3B4C5D6E7F8A9B0C1D2E /* WelcomeHUDView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		T000000020 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				TB0000000000000000000001 /* SettingsTests.swift in Sources */,
+				TB0000000000000000000002 /* HotkeyTests.swift in Sources */,
+				TB0000000000000000000003 /* ImageTests.swift in Sources */,
+				TB0000000000000000000004 /* ProjectFileTests.swift in Sources */,
+				TB0000000000000000000005 /* AnnotationRendererTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		T000000003 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E000000001 /* DodoShot */;
+			targetProxy = T000000002 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		F000000004 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		F000000005 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		F000000006 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = "$(ARCHS_STANDARD)";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = DodoShot/DodoShot.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 8SRW3TAJYW;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 4;
+				DEVELOPMENT_ASSET_PATHS = "";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = DodoShot/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = DodoShot;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 2.2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dodoshot.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		F000000007 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = "$(ARCHS_STANDARD)";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = DodoShot/DodoShot.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 8SRW3TAJYW;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 4;
+				DEVELOPMENT_ASSET_PATHS = "";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = DodoShot/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = DodoShot;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 2.2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dodoshot.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		T000000030 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 8SRW3TAJYW;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dodoshot.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DodoShot.app/Contents/MacOS/DodoShot";
+			};
+			name = Debug;
+		};
+		T000000031 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = 8SRW3TAJYW;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dodoshot.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_VERSION = 6.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DodoShot.app/Contents/MacOS/DodoShot";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		F000000001 /* Build configuration list for PBXProject "DodoShot" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F000000004 /* Debug */,
+				F000000005 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F000000003 /* Build configuration list for PBXNativeTarget "DodoShot" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F000000006 /* Debug */,
+				F000000007 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		T000000032 /* Build configuration list for PBXNativeTarget "DodoShotTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				T000000030 /* Debug */,
+				T000000031 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = E000000002 /* Project object */;
+}

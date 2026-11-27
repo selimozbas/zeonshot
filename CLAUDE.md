@@ -1,0 +1,88 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Build & Run
+
+Open in Xcode and build with ⌘R:
+```bash
+open DodoShot.xcodeproj
+```
+
+Command-line build:
+```bash
+xcodebuild -project DodoShot.xcodeproj -scheme DodoShot -configuration Debug build
+```
+
+Release for distribution outside the App Store (Developer ID signed, notarized, stapled; writes `release/DodoShot-<version>.dmg` and `.zip`):
+```bash
+scripts/release.sh
+```
+Needs the one-time notary profile: `xcrun notarytool store-credentials DodoShotNotary --apple-id <apple-id> --team-id 8SRW3TAJYW`. The Developer ID certificate is cloud-managed, so signing only works through `xcodebuild -exportArchive -allowProvisioningUpdates`, not plain `codesign`.
+
+**IMPORTANT:** Always reset permissions when deploying a new build to test the onboarding flow:
+```bash
+tccutil reset ScreenCapture com.dodoshot.app
+tccutil reset Accessibility com.dodoshot.app
+```
+
+Run the unit tests (Swift Testing, hosted in the app; `AppDelegate` skips its setup when `XCTestConfigurationFilePath` is set):
+```bash
+xcodebuild test -project DodoShot.xcodeproj -scheme DodoShot -destination 'platform=macOS'
+```
+
+Requires Xcode 26+, macOS 26.0+. The project builds in Swift 6 language mode with Swift 6.2 approachable concurrency and **default actor isolation = MainActor**: everything is main-actor unless marked `nonisolated`; CPU/network work that must leave the main actor is a `@concurrent` function (see `OCRService`, `LLMService`).
+
+## Architecture
+
+Native macOS menu bar app built with SwiftUI + AppKit. Runs as a menu bar item (NSStatusItem) with left-click popover and right-click context menu. Uses `NSApplicationDelegateAdaptor` in `DodoShotApp.swift` to bridge SwiftUI app lifecycle with AppKit window management.
+
+### Singleton services (all use `static let shared`)
+
+- **ScreenCaptureService** — Central capture orchestrator. Manages area/window/fullscreen/scrolling/OCR/timed captures. Creates overlay windows per-screen, captures via ScreenCaptureKit (`ScreenCapturer` wraps `SCScreenshotManager`), and routes completed captures to the annotation editor.
+- **SettingsManager** — Persists `AppSettings` to UserDefaults as JSON. Settings auto-save on `didSet` and auto-apply appearance mode.
+- **HotkeyManager** — Global keyboard shortcuts via `CGEvent` tap (requires Accessibility permission).
+- **FloatingWindowService** — Manages pinned always-on-top screenshot windows with opacity/click-through controls.
+- **PermissionManager** — Checks Screen Recording and Accessibility permissions.
+- **ScrollingCaptureService** — Auto-scrolls a window and stitches captures.
+- **OCRService** — Text extraction using Apple Vision framework (on-device, no API key).
+- **LLMService** — Optional AI descriptions via Anthropic or OpenAI API.
+
+### Window controllers (singleton pattern)
+
+- **AnnotationEditorWindowController** — Opens annotation editor for a screenshot. Entry point after every capture completes. Defined in `AnnotationEditorView.swift`.
+- **PermissionOnboardingWindowController** — First-launch permission request flow. Defined in `PermissionView.swift`.
+
+### Key design decisions
+
+- **Screenshot stores image as `Data` (PNG bytes), not `NSImage`** — This is a struct (value type) that avoids use-after-free crashes. Each access to `Screenshot.image` returns a fresh `NSImage`. No `deepCopy()` needed.
+- **Capture flow:** `ScreenCaptureService.completeCapture()` converts to PNG data once, then passes raw data (not NSImage references) to the editor via `openEditorDirectly()`.
+- **Coordinate systems:** Area/OCR/fullscreen capture the whole display through an `SCContentFilter` at its pixel density and crop the overlay-local rect (top-left origin, points), so no global-coordinate conversion is needed for multi-monitor. Retina scaling: always use point sizes (not pixel sizes) when creating `NSImage` from `CGImage`.
+- **API keys** live in the Keychain (`KeychainStore` in `SettingsManager.swift`), never in the UserDefaults JSON.
+- **Hotkeys** are stored as key code + modifiers (`Hotkey`) and matched by `HotkeyManager`; Settings records them live.
+- **CaptureWindow** (subclass of NSWindow) — Intercepts ESC key at three levels (`keyDown`, `cancelOperation`, `performKeyEquivalent`) to prevent app termination during capture.
+
+### File format
+
+`.dodo` project files are JSON-encoded `DodoShotProject` structs containing PNG image data + annotations. Backward-compatible decoding uses `decodeIfPresent` with defaults for newer fields.
+
+## Required macOS permissions
+
+- **Screen Recording** (`ScreenCapture`) — For ScreenCaptureKit
+- **Accessibility** — For global hotkey event tap via `AXIsProcessTrusted()`
+
+The app polls for permission changes every 2 seconds until both are granted.
+
+## Code conventions
+
+- Swift API Design Guidelines, SwiftUI for all views
+- Don't add `@MainActor` (it's the default). Observable state uses `@Observable`, not `ObservableObject`
+- SwiftUI views get services from the environment (`@Environment(\.settingsManager)`, `\.captureService`, `\.permissionManager`, defined in `Extensions/EnvironmentValues+Services.swift`); use `Bindable(settingsManager)` for bindings. AppKit controllers are the composition root and may use `.shared`
+- Structured concurrency instead of `DispatchQueue`, `Timer` and completion handlers. Don't sleep to wait for UI: react to the event (e.g. `AppDelegate.closePopover(then:)`), filter our own windows out of captures instead of hiding them, and tie timed UI (HUD auto-hide) to the view with `.task(id:)`
+- Don't swallow errors with `try?` unless failure is an expected outcome; log via `Logger` and tell the user with `NSAlert.presentWarning` (sheet on the frontmost window) rather than `runModal()`
+- Exported images are drawn by `AnnotationRenderer` (pure, tested), not inside the editor view
+- Logging through the `Logger` categories in `Extensions/Logger+DodoShot.swift`, never `print`/`NSLog`
+- UI strings live in `Resources/Localizable.xcstrings` (String Catalog, 5 languages); keys are read via `"key".localized` / `L10n`
+- Draw offscreen images with `NSImage.rendered(size:scale:)` (`Extensions/NSImage+Rendering.swift`), not `lockFocus()`
+- MARK comments for section organization
+- Bundle ID: `com.dodoshot.app`
