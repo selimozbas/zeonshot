@@ -66,6 +66,8 @@ class AnnotationEditorWindowController {
             annotations: annotationsCopy,
             extractedText: extractedTextCopy,
             aiDescription: aiDescriptionCopy,
+            cropRect: screenshot.cropRect,
+            annotationCanvasSize: screenshot.annotationCanvasSize,
             onSave: onSave,
             onCancel: { [weak self] in
                 self?.closeEditor(for: screenshotId)

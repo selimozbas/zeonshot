@@ -45,12 +45,14 @@ struct AnnotationToolButton: View {
         case .select: return .blue
         case .erase: return .white
         case .stepCounter: return .red
+        case .spotlight: return .yellow
+        case .crop: return .teal
         }
     }
 
     private var toolName: String {
         switch tool {
-        case .select: return "Select (to delete)"
+        case .select: return "Select, move and resize"
         case .arrow: return "Arrow"
         case .rectangle: return "Rectangle"
         case .ellipse: return "Circle"
@@ -60,8 +62,10 @@ struct AnnotationToolButton: View {
         case .pixelate: return "Pixelate"
         case .highlight: return "Highlight"
         case .freehand: return "Draw"
-        case .erase: return "Erase"
+        case .erase: return "Eraser (removes annotations)"
         case .stepCounter: return "Step"
+        case .spotlight: return "Spotlight"
+        case .crop: return "Crop"
         }
     }
 
@@ -81,7 +85,7 @@ struct AnnotationToolButton: View {
                 )
         }
         .buttonStyle(.plain)
-        .help(toolName)
+        .help("\(toolName) — \(String(tool.shortcutKey).uppercased())")
         .onHover { hovering in
             withAnimation(.easeInOut(duration: 0.1)) {
                 isHovered = hovering

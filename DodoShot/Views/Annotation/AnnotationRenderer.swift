@@ -21,43 +21,57 @@ struct AnnotationRenderer {
     let annotations: [Annotation]
     /// Size the annotations were drawn at (the fitted canvas); used to scale them to the image.
     let canvasSize: CGSize
+    /// Normalized crop (0...1, top-left origin) applied before the backdrop
+    var cropRect: CGRect? = nil
     let backdrop: BackdropStyle?
 
     func render() -> NSImage {
-        let originalImage = image
-        let imageSize = originalImage.size
+        let output = crop(flatten())
+        guard let backdrop else { return output }
+        return renderImageWithBackdrop(originalImage: output, backdrop: backdrop)
+    }
 
-        // If backdrop is enabled, render with backdrop
-        if let backdrop {
-            return renderImageWithBackdrop(originalImage: originalImage, backdrop: backdrop)
-        }
+    /// The screenshot with every annotation burned into its pixels, at the screenshot's own resolution
+    private func flatten() -> NSImage {
+        let size = image.size
+        guard size.width > 0, size.height > 0 else { return image }
+        let sourcePixels = image.cgImage(forProposedRect: nil, context: nil, hints: nil)
 
-        // Create a new image with the same size
-        let rendered = NSImage.rendered(size: imageSize, scale: originalImage.pixelScale) { context in
-            // Draw the original image
-            originalImage.draw(in: NSRect(origin: .zero, size: imageSize))
+        let flattened = NSImage.rendered(size: size, scale: image.pixelScale) { context in
+            image.draw(in: NSRect(origin: .zero, size: size))
 
-
-            // Calculate scale factor between canvas size and actual image size
-            // The canvas displays the image fitted within the view, so we need to scale annotations
-            let scaleX = imageSize.width / canvasSize.width
-            let scaleY = imageSize.height / canvasSize.height
-
-            // The annotation canvas NSView uses isFlipped=true (Y=0 at top, increases downward)
-            // but the bitmap context has Y=0 at bottom (Cocoa default).
-            // Flip the context so annotation coordinates render correctly.
+            // Annotations use the canvas's top-left origin; flip to match
             context.saveGState()
-            context.translateBy(x: 0, y: imageSize.height)
+            context.translateBy(x: 0, y: size.height)
             context.scaleBy(x: 1, y: -1)
-
-            // Draw all annotations
-            for annotation in annotations {
-                drawAnnotationOnImage(annotation, in: context, scaleX: scaleX, scaleY: scaleY)
-            }
-
+            let drawer = AnnotationDrawer(
+                scaleX: canvasSize.width > 0 ? size.width / canvasSize.width : 1,
+                scaleY: canvasSize.height > 0 ? size.height / canvasSize.height : 1,
+                source: sourcePixels,
+                pixelsPerUnitX: CGFloat(sourcePixels?.width ?? 0) / size.width,
+                pixelsPerUnitY: CGFloat(sourcePixels?.height ?? 0) / size.height
+            )
+            drawer.draw(annotations, in: context, area: CGRect(origin: .zero, size: size))
             context.restoreGState()
         }
-        return rendered ?? originalImage
+        return flattened ?? image
+    }
+
+    /// Applies the normalized (0...1, top-left origin) crop rectangle, if any
+    private func crop(_ flat: NSImage) -> NSImage {
+        guard let cropRect, let cgImage = flat.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return flat }
+        let unit = CGRect(x: 0, y: 0, width: 1, height: 1)
+        let normalized = cropRect.intersection(unit)
+        guard !normalized.isEmpty, normalized != unit else { return flat }
+
+        let pixels = CGRect(
+            x: normalized.minX * CGFloat(cgImage.width),
+            y: normalized.minY * CGFloat(cgImage.height),
+            width: normalized.width * CGFloat(cgImage.width),
+            height: normalized.height * CGFloat(cgImage.height)
+        ).integral
+        guard let cropped = cgImage.cropping(to: pixels) else { return flat }
+        return NSImage(cgImage: cropped, size: NSSize(width: normalized.width * flat.size.width, height: normalized.height * flat.size.height))
     }
 
     private func renderImageWithBackdrop(originalImage: NSImage, backdrop: BackdropStyle) -> NSImage {
@@ -162,225 +176,11 @@ struct AnnotationRenderer {
             let imagePath = NSBezierPath(roundedRect: imageRect, xRadius: scaledInnerRadius, yRadius: scaledInnerRadius)
             imagePath.addClip()
 
-            // Draw the original image
+            // Annotations and crop are already applied
             originalImage.draw(in: imageRect)
-
-            // Draw annotations
-            let scaleX = imageSize.width / canvasSize.width
-            let scaleY = imageSize.height / canvasSize.height
-
-            // Translate context to image origin, and flip Y axis.
-            // Annotations use top-left origin (isFlipped=true canvas), but NSImage
-            // render context uses bottom-left origin. We need to flip within the
-            // image rect so annotations land in the correct position.
-            context.translateBy(x: paddingX, y: paddingY + imageSize.height)
-            context.scaleBy(x: 1, y: -1)
-
-            for annotation in annotations {
-                drawAnnotationOnImage(annotation, in: context, scaleX: scaleX, scaleY: scaleY)
-            }
 
             context.restoreGState()
         }
         return rendered ?? originalImage
-    }
-
-    private func drawAnnotationOnImage(_ annotation: Annotation, in context: CGContext, scaleX: CGFloat, scaleY: CGFloat) {
-        // Scale points
-        let start = CGPoint(x: annotation.startPoint.x * scaleX, y: annotation.startPoint.y * scaleY)
-        let end = CGPoint(x: annotation.endPoint.x * scaleX, y: annotation.endPoint.y * scaleY)
-        let scaledStrokeWidth = annotation.strokeWidth * min(scaleX, scaleY)
-
-        context.setStrokeColor(annotation.color.cgColor)
-        context.setFillColor(annotation.color.cgColor)
-        context.setLineWidth(scaledStrokeWidth)
-        context.setLineCap(.round)
-        context.setLineJoin(.round)
-
-        switch annotation.type {
-        case .arrow:
-            drawArrowOnImage(from: start, to: end, in: context, strokeWidth: scaledStrokeWidth)
-
-        case .rectangle:
-            let rect = CGRect(
-                x: min(start.x, end.x),
-                y: min(start.y, end.y),
-                width: abs(end.x - start.x),
-                height: abs(end.y - start.y)
-            )
-            context.stroke(rect)
-
-        case .ellipse:
-            let rect = CGRect(
-                x: min(start.x, end.x),
-                y: min(start.y, end.y),
-                width: abs(end.x - start.x),
-                height: abs(end.y - start.y)
-            )
-            context.strokeEllipse(in: rect)
-
-        case .line:
-            context.move(to: start)
-            context.addLine(to: end)
-            context.strokePath()
-
-        case .text:
-            if let text = annotation.text {
-                let fontSize = 16 * min(scaleX, scaleY)
-                let attributes: [NSAttributedString.Key: Any] = [
-                    .font: NSFont.systemFont(ofSize: fontSize, weight: .medium),
-                    .foregroundColor: annotation.color
-                ]
-                let string = NSAttributedString(string: text, attributes: attributes)
-                // Un-flip context so text renders right-side up
-                context.saveGState()
-                context.translateBy(x: start.x, y: start.y)
-                context.scaleBy(x: 1, y: -1)
-                string.draw(at: .zero)
-                context.restoreGState()
-            }
-
-        case .blur:
-            let rect = CGRect(
-                x: min(start.x, end.x),
-                y: min(start.y, end.y),
-                width: abs(end.x - start.x),
-                height: abs(end.y - start.y)
-            )
-            context.setFillColor(NSColor.gray.withAlphaComponent(0.5).cgColor)
-            context.fill(rect)
-
-        case .highlight:
-            let rect = CGRect(
-                x: min(start.x, end.x),
-                y: min(start.y, end.y),
-                width: abs(end.x - start.x),
-                height: abs(end.y - start.y)
-            )
-            context.setFillColor(annotation.color.withAlphaComponent(0.3).cgColor)
-            context.fill(rect)
-
-        case .freehand:
-            guard annotation.points.count > 1 else { return }
-            let scaledPoints = annotation.points.map { CGPoint(x: $0.x * scaleX, y: $0.y * scaleY) }
-            context.move(to: scaledPoints[0])
-            for i in 1..<scaledPoints.count {
-                context.addLine(to: scaledPoints[i])
-            }
-            context.strokePath()
-
-        case .erase:
-            // Erase draws white over the image
-            context.setStrokeColor(NSColor.white.cgColor)
-            context.setLineWidth(scaledStrokeWidth * 3)
-            guard annotation.points.count > 1 else { return }
-            let scaledPoints = annotation.points.map { CGPoint(x: $0.x * scaleX, y: $0.y * scaleY) }
-            context.move(to: scaledPoints[0])
-            for i in 1..<scaledPoints.count {
-                context.addLine(to: scaledPoints[i])
-            }
-            context.strokePath()
-
-        case .pixelate:
-            let rect = CGRect(
-                x: min(start.x, end.x),
-                y: min(start.y, end.y),
-                width: abs(end.x - start.x),
-                height: abs(end.y - start.y)
-            )
-            // Draw pixelation pattern for export
-            drawPixelateOnImage(in: context, rect: rect, intensity: annotation.redactionIntensity)
-
-        case .stepCounter:
-            // Draw step counter circle with number
-            let fontSize = 16 * min(scaleX, scaleY)
-            let radius = max(scaledStrokeWidth * 2, 16)
-            let stepNumber = annotation.stepNumber ?? 1
-            let displayText = annotation.stepCounterFormat.format(stepNumber)
-
-            // Draw filled circle
-            let circleRect = CGRect(
-                x: start.x - radius,
-                y: start.y - radius,
-                width: radius * 2,
-                height: radius * 2
-            )
-            context.setFillColor(annotation.color.cgColor)
-            context.fillEllipse(in: circleRect)
-
-            // Draw text — un-flip context so text renders right-side up
-            let attributes: [NSAttributedString.Key: Any] = [
-                .font: NSFont.systemFont(ofSize: fontSize, weight: .bold),
-                .foregroundColor: NSColor.white
-            ]
-            let string = NSAttributedString(string: displayText, attributes: attributes)
-            let textSize = string.size()
-
-            context.saveGState()
-            // Un-flip at the text center point
-            context.translateBy(x: start.x, y: start.y)
-            context.scaleBy(x: 1, y: -1)
-            let textPoint = CGPoint(
-                x: -textSize.width / 2,
-                y: -textSize.height / 2
-            )
-            string.draw(at: textPoint)
-            context.restoreGState()
-
-        case .select:
-            break
-        }
-    }
-
-    private func drawPixelateOnImage(in context: CGContext, rect: CGRect, intensity: CGFloat) {
-        // Draw a grid pattern to represent pixelation
-        let pixelSize = max(4, (1.0 - intensity) * 20 + 4)
-        context.saveGState()
-        context.clip(to: rect)
-
-        var y = rect.minY
-        while y < rect.maxY {
-            var x = rect.minX
-            var colorIndex = 0
-            while x < rect.maxX {
-                let gray = colorIndex % 2 == 0 ? 0.4 : 0.6
-                context.setFillColor(NSColor(white: CGFloat(gray), alpha: 0.8).cgColor)
-                let pixelRect = CGRect(x: x, y: y, width: pixelSize, height: pixelSize)
-                context.fill(pixelRect)
-                x += pixelSize
-                colorIndex += 1
-            }
-            y += pixelSize
-        }
-
-        context.restoreGState()
-    }
-
-    private func drawArrowOnImage(from start: CGPoint, to end: CGPoint, in context: CGContext, strokeWidth: CGFloat) {
-        let headLength: CGFloat = 15 + strokeWidth
-        let headAngle: CGFloat = .pi / 6
-
-        let angle = atan2(end.y - start.y, end.x - start.x)
-
-        // Draw line
-        context.move(to: start)
-        context.addLine(to: end)
-        context.strokePath()
-
-        // Draw arrowhead
-        let arrowPoint1 = CGPoint(
-            x: end.x - headLength * cos(angle - headAngle),
-            y: end.y - headLength * sin(angle - headAngle)
-        )
-        let arrowPoint2 = CGPoint(
-            x: end.x - headLength * cos(angle + headAngle),
-            y: end.y - headLength * sin(angle + headAngle)
-        )
-
-        context.move(to: end)
-        context.addLine(to: arrowPoint1)
-        context.move(to: end)
-        context.addLine(to: arrowPoint2)
-        context.strokePath()
     }
 }

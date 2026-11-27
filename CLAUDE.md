@@ -60,6 +60,10 @@ Native macOS menu bar app built with SwiftUI + AppKit. Runs as a menu bar item (
 - **Coordinate systems:** Area/OCR/fullscreen capture the whole display through an `SCContentFilter` at its pixel density and crop the overlay-local rect (top-left origin, points), so no global-coordinate conversion is needed for multi-monitor. Retina scaling: always use point sizes (not pixel sizes) when creating `NSImage` from `CGImage`.
 - **API keys** live in the Keychain (`KeychainStore` in `SettingsManager.swift`), never in the UserDefaults JSON.
 - **Hotkeys** are stored as key code + modifiers (`Hotkey`) and matched by `HotkeyManager`; Settings records them live.
+- **One drawing path for preview and export:** `AnnotationDrawer` draws annotations for both the editor canvas and `AnnotationRenderer`, so what the user sees is what gets saved. Never add type-specific drawing to only one of them.
+- **Redaction burns real pixels:** blur/pixelate run Core Image on the screenshot (`Redactor`); solid styles are opaque fills; if processing fails the area is covered in black (fail closed). OCR and AI description read the rendered (redacted) image, never the original.
+- **Annotation coordinates** are canvas points (top-left origin). `Screenshot.annotationCanvasSize` records the canvas size they were drawn at, and the editor rescales on resize. Crop is stored normalized (0...1). `.dodo` files are version 2 and keep the original image, so the editor warns before saving a project that hides information.
+- **Undo/redo** stores whole snapshots (`EditorHistory`); bursts of changes settle into one step after 400 ms.
 - **CaptureWindow** (subclass of NSWindow) — Intercepts ESC key at three levels (`keyDown`, `cancelOperation`, `performKeyEquivalent`) to prevent app termination during capture.
 
 ### File format

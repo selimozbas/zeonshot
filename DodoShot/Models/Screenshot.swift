@@ -16,6 +16,10 @@ struct Screenshot: Identifiable {
     var annotations: [Annotation]
     var extractedText: String?
     var aiDescription: String?
+    /// Normalized crop (0...1, top-left origin) applied on export
+    var cropRect: CGRect?
+    /// Canvas size the annotations were drawn at; nil for older projects
+    var annotationCanvasSize: CGSize?
 
     /// Returns a NEW NSImage each time from the stored PNG data.
     var image: NSImage {
@@ -65,7 +69,9 @@ struct Screenshot: Identifiable {
         captureType: CaptureType,
         annotations: [Annotation] = [],
         extractedText: String? = nil,
-        aiDescription: String? = nil
+        aiDescription: String? = nil,
+        cropRect: CGRect? = nil,
+        annotationCanvasSize: CGSize? = nil
     ) {
         self.id = id
         self.pngData = pngData
@@ -75,6 +81,8 @@ struct Screenshot: Identifiable {
         self.annotations = annotations
         self.extractedText = extractedText
         self.aiDescription = aiDescription
+        self.cropRect = cropRect
+        self.annotationCanvasSize = annotationCanvasSize
     }
 }
 
@@ -111,7 +119,7 @@ enum CalloutArrowDirection: String, Codable, CaseIterable {
 }
 
 /// Annotation on a screenshot
-struct Annotation: Identifiable, Codable {
+struct Annotation: Identifiable, Codable, Equatable {
     let id: UUID
     var type: AnnotationType
     var startPoint: CGPoint
@@ -129,6 +137,7 @@ struct Annotation: Identifiable, Codable {
     var redactionStyle: RedactionStyle  // For blur/pixelate redaction
     var redactionIntensity: CGFloat  // 0.0 to 1.0 for blur/pixelate intensity
     var zIndex: Int  // For layer ordering (higher = on top)
+    var textBackground: Bool  // Draw a contrasting box behind text so it reads on any screenshot
 
     // Computed property for NSColor (not encoded)
     var color: NSColor {
@@ -153,7 +162,8 @@ struct Annotation: Identifiable, Codable {
         stepCounterFormat: StepCounterFormat = .numeric,
         redactionStyle: RedactionStyle = .blur,
         redactionIntensity: CGFloat = 0.7,
-        zIndex: Int = 0
+        zIndex: Int = 0,
+        textBackground: Bool = false
     ) {
         self.id = id
         self.type = type
@@ -172,10 +182,11 @@ struct Annotation: Identifiable, Codable {
         self.redactionStyle = redactionStyle
         self.redactionIntensity = redactionIntensity
         self.zIndex = zIndex
+        self.textBackground = textBackground
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, type, startPoint, endPoint, colorHex, strokeWidth, text, points, fontSize, fontWeight, fontName, calloutArrowDirection, stepNumber, stepCounterFormat, redactionStyle, redactionIntensity, zIndex
+        case id, type, startPoint, endPoint, colorHex, strokeWidth, text, points, fontSize, fontWeight, fontName, calloutArrowDirection, stepNumber, stepCounterFormat, redactionStyle, redactionIntensity, zIndex, textBackground
     }
 
     // Custom decoder to handle missing keys from older .dodo files
@@ -194,11 +205,13 @@ struct Annotation: Identifiable, Codable {
         fontName = try container.decode(String.self, forKey: .fontName)
         calloutArrowDirection = try container.decodeIfPresent(CalloutArrowDirection.self, forKey: .calloutArrowDirection) ?? .bottomLeft
         // New fields with defaults for backward compatibility
-        stepNumber = try container.decodeIfPresent(Int.self, forKey: .stepNumber)
+        // Project files are untrusted input; keep step numbers in a range format(_:) handles
+        stepNumber = try container.decodeIfPresent(Int.self, forKey: .stepNumber).map { min(max($0, 1), 999) }
         stepCounterFormat = try container.decodeIfPresent(StepCounterFormat.self, forKey: .stepCounterFormat) ?? .numeric
         redactionStyle = try container.decodeIfPresent(RedactionStyle.self, forKey: .redactionStyle) ?? .blur
         redactionIntensity = try container.decodeIfPresent(CGFloat.self, forKey: .redactionIntensity) ?? 0.7
         zIndex = try container.decodeIfPresent(Int.self, forKey: .zIndex) ?? 0
+        textBackground = try container.decodeIfPresent(Bool.self, forKey: .textBackground) ?? false
     }
 }
 
@@ -214,14 +227,14 @@ enum StepCounterFormat: String, Codable, CaseIterable {
         switch self {
         case .numeric:
             return "\(number)"
-        case .alphabeticUpper:
-            return number <= 26 ? String(Character(UnicodeScalar(64 + number)!)) : "\(number)"
-        case .alphabeticLower:
-            return number <= 26 ? String(Character(UnicodeScalar(96 + number)!)) : "\(number)"
-        case .romanUpper:
-            return toRoman(number).uppercased()
-        case .romanLower:
-            return toRoman(number).lowercased()
+        case .alphabeticUpper, .alphabeticLower:
+            guard (1...26).contains(number) else { return "\(number)" }
+            let base: UInt8 = self == .alphabeticUpper ? 64 : 96
+            return String(UnicodeScalar(base + UInt8(number)))
+        case .romanUpper, .romanLower:
+            guard (1...3999).contains(number) else { return "\(number)" }
+            let roman = toRoman(number)
+            return self == .romanUpper ? roman.uppercased() : roman.lowercased()
         }
     }
 
@@ -274,6 +287,8 @@ enum AnnotationType: String, Codable, CaseIterable {
     case freehand = "Freehand"
     case erase = "Erase"
     case stepCounter = "Step"
+    case spotlight = "Spotlight"
+    case crop = "Crop"
 
     var icon: String {
         switch self {
@@ -289,8 +304,45 @@ enum AnnotationType: String, Codable, CaseIterable {
         case .freehand: return "pencil.tip"
         case .erase: return "eraser"
         case .stepCounter: return "number.circle"
+        case .spotlight: return "flashlight.on.fill"
+        case .crop: return "crop"
         }
     }
+
+    /// Single-key shortcut in the editor (no modifiers)
+    var shortcutKey: Character {
+        switch self {
+        case .select: return "v"
+        case .arrow: return "a"
+        case .rectangle: return "r"
+        case .ellipse: return "o"
+        case .line: return "l"
+        case .text: return "t"
+        case .blur: return "b"
+        case .pixelate: return "p"
+        case .highlight: return "h"
+        case .freehand: return "d"
+        case .erase: return "e"
+        case .stepCounter: return "n"
+        case .spotlight: return "s"
+        case .crop: return "c"
+        }
+    }
+
+    static func tool(forShortcut key: Character) -> AnnotationType? {
+        allCases.first { $0.shortcutKey == key }
+    }
+
+    /// Tools whose shape is the rectangle between start and end point
+    var isRectShaped: Bool {
+        switch self {
+        case .rectangle, .ellipse, .blur, .pixelate, .highlight, .spotlight: return true
+        default: return false
+        }
+    }
+
+    /// Tools that hide what's underneath
+    var isRedaction: Bool { self == .blur || self == .pixelate }
 }
 
 /// App appearance mode
@@ -666,14 +718,19 @@ struct DodoShotProject: Codable {
     let captureType: CaptureType
     var annotations: [Annotation]
     let imageData: Data  // PNG data of the original image
+    // Added in version 2; optional so version 1 files still decode
+    var cropRect: CGRect?
+    var annotationCanvasSize: CGSize?
 
     init(screenshot: Screenshot) throws {
-        self.version = 1
+        self.version = 2
         self.createdAt = screenshot.capturedAt
         self.modifiedAt = Date()
         self.captureType = screenshot.captureType
         self.annotations = screenshot.annotations
         self.imageData = screenshot.pngData
+        self.cropRect = screenshot.cropRect
+        self.annotationCanvasSize = screenshot.annotationCanvasSize
     }
 
     func toScreenshot() -> Screenshot? {
@@ -684,7 +741,9 @@ struct DodoShotProject: Codable {
             imageSize: image.size,
             capturedAt: createdAt,
             captureType: captureType,
-            annotations: annotations
+            annotations: annotations,
+            cropRect: cropRect,
+            annotationCanvasSize: annotationCanvasSize
         )
     }
 

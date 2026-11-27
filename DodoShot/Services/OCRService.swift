@@ -34,6 +34,38 @@ nonisolated final class OCRService: Sendable {
         return text
     }
 
+    /// Finds sensitive text (emails, card numbers, keys...) and returns where it is, as normalized
+    /// rectangles (0...1, top-left origin) on the image.
+    @MainActor
+    func sensitiveTextRegions(in image: NSImage) async throws -> [CGRect] {
+        guard let cgImage = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else {
+            throw OCRError.invalidImage
+        }
+        return try await locateSensitiveText(in: cgImage)
+    }
+
+    @concurrent
+    private func locateSensitiveText(in cgImage: CGImage) async throws -> [CGRect] {
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        // Correction would "fix" tokens and card numbers into something else
+        request.usesLanguageCorrection = false
+        request.automaticallyDetectsLanguage = true
+        try VNImageRequestHandler(cgImage: cgImage).perform([request])
+
+        var regions: [CGRect] = []
+        for observation in request.results ?? [] {
+            guard let candidate = observation.topCandidates(1).first else { continue }
+            for match in SensitiveDataDetector.matches(in: candidate.string) {
+                // Fall back to the whole line if Vision can't box the exact characters
+                let box = (try? candidate.boundingBox(for: match.range))?.boundingBox ?? observation.boundingBox
+                // Vision uses a bottom-left origin
+                regions.append(CGRect(x: box.minX, y: 1 - box.maxY, width: box.width, height: box.height))
+            }
+        }
+        return regions
+    }
+
     /// Copy extracted text to clipboard
     @MainActor
     func copyToClipboard(_ text: String) {

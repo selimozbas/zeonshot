@@ -4,6 +4,7 @@ import os
 
 struct AnnotationEditorView: View {
     @Environment(\.settingsManager) private var settingsManager
+    @Environment(\.captureService) private var captureService
     // All data is passed as simple value types - no Screenshot struct
     let screenshotId: UUID
     let screenshotCapturedAt: Date
@@ -33,6 +34,8 @@ struct AnnotationEditorView: View {
         annotations: [Annotation],
         extractedText: String?,
         aiDescription: String?,
+        cropRect: CGRect? = nil,
+        annotationCanvasSize: CGSize? = nil,
         onSave: @escaping @MainActor (Screenshot) -> Bool,
         onCancel: @escaping () -> Void
     ) {
@@ -48,6 +51,8 @@ struct AnnotationEditorView: View {
         // Store the PNG data directly - it's already independent bytes
         _imageData = State(initialValue: imageData)
         _annotations = State(initialValue: annotations)
+        _cropRect = State(initialValue: cropRect)
+        _annotationSpaceSize = State(initialValue: annotationCanvasSize)
     }
 
     // Keep old initializer for compatibility but convert to new format
@@ -61,6 +66,8 @@ struct AnnotationEditorView: View {
             annotations: screenshot.annotations,
             extractedText: screenshot.extractedText,
             aiDescription: screenshot.aiDescription,
+            cropRect: screenshot.cropRect,
+            annotationCanvasSize: screenshot.annotationCanvasSize,
             onSave: onSave,
             onCancel: onCancel
         )
@@ -76,16 +83,15 @@ struct AnnotationEditorView: View {
             captureType: screenshotCaptureType,
             annotations: annotations,
             extractedText: screenshotExtractedText,
-            aiDescription: screenshotAiDescription
+            aiDescription: screenshotAiDescription,
+            cropRect: cropRect,
+            annotationCanvasSize: imageSize
         )
     }
 
     @State private var selectedTool: AnnotationType = .arrow
     @State private var selectedColor: Color = .red
     @State private var strokeWidth: CGFloat = 3.0
-    @State private var currentText: String = ""
-    @State private var isAddingText = false
-    @State private var textPosition: CGPoint = .zero
     @State private var isColorPickerHovered = false
     @State private var actualImageSize: CGSize = .zero
     @State private var annotations: [Annotation]
@@ -125,83 +131,21 @@ struct AnnotationEditorView: View {
     @State private var innerRadius: CGFloat = 12
     @State private var outerRadius: CGFloat = 20
 
+    // Crop, redaction, text and history
+    /// Normalized crop (0...1, top-left origin)
+    @State private var cropRect: CGRect?
+    @State private var redactionStyle: RedactionStyle = .blur
+    @State private var textBackground = false
+    @State private var history = EditorHistory()
+    @State private var pendingSnapshot: EditorHistory.Snapshot?
+    @State private var isRestoringHistory = false
+    @State private var isDetectingSensitiveData = false
+    /// Canvas size the incoming annotations were drawn at; they're rescaled once the canvas is laid out
+    @State private var annotationSpaceSize: CGSize?
+
     private let colors: [Color] = [
         .red, .orange, .yellow, .green, .blue, .purple, .pink, .white, .black
     ]
-
-    // Helper to select annotation at point
-    fileprivate func selectAnnotationAt(_ point: CGPoint) {
-        // Find annotation at point (reverse order to select topmost first)
-        for annotation in annotations.reversed() {
-            if annotationContainsPoint(annotation, point: point) {
-                selectedAnnotationId = annotation.id
-                return
-            }
-        }
-        selectedAnnotationId = nil
-    }
-
-    private func annotationContainsPoint(_ annotation: Annotation, point: CGPoint) -> Bool {
-        let tolerance: CGFloat = 10
-        let start = annotation.startPoint
-        let end = annotation.endPoint
-
-        switch annotation.type {
-        case .arrow, .line:
-            // Check if point is near the line
-            return pointNearLine(point: point, lineStart: start, lineEnd: end, tolerance: tolerance)
-        case .rectangle, .blur, .pixelate, .highlight:
-            let rect = CGRect(
-                x: min(start.x, end.x) - tolerance,
-                y: min(start.y, end.y) - tolerance,
-                width: abs(end.x - start.x) + tolerance * 2,
-                height: abs(end.y - start.y) + tolerance * 2
-            )
-            return rect.contains(point)
-        case .ellipse:
-            let rect = CGRect(
-                x: min(start.x, end.x),
-                y: min(start.y, end.y),
-                width: abs(end.x - start.x),
-                height: abs(end.y - start.y)
-            )
-            return rect.insetBy(dx: -tolerance, dy: -tolerance).contains(point)
-        case .text:
-            let textRect = CGRect(x: start.x - tolerance, y: start.y - tolerance, width: 100 + tolerance * 2, height: 30 + tolerance * 2)
-            return textRect.contains(point)
-        case .stepCounter:
-            // Step counter is a circle at startPoint
-            let radius = annotation.fontSize + 10
-            let distance = hypot(point.x - start.x, point.y - start.y)
-            return distance < radius + tolerance
-        case .freehand, .erase:
-            for pathPoint in annotation.points {
-                if abs(pathPoint.x - point.x) < tolerance && abs(pathPoint.y - point.y) < tolerance {
-                    return true
-                }
-            }
-            return false
-        case .select:
-            return false
-        }
-    }
-
-    private func pointNearLine(point: CGPoint, lineStart: CGPoint, lineEnd: CGPoint, tolerance: CGFloat) -> Bool {
-        let dx = lineEnd.x - lineStart.x
-        let dy = lineEnd.y - lineStart.y
-        let lengthSquared = dx * dx + dy * dy
-
-        if lengthSquared == 0 {
-            return hypot(point.x - lineStart.x, point.y - lineStart.y) < tolerance
-        }
-
-        let t = max(0, min(1, ((point.x - lineStart.x) * dx + (point.y - lineStart.y) * dy) / lengthSquared))
-        let nearestX = lineStart.x + t * dx
-        let nearestY = lineStart.y + t * dy
-        let distance = hypot(point.x - nearestX, point.y - nearestY)
-
-        return distance < tolerance
-    }
 
     private func deleteSelectedAnnotation() {
         if let selectedId = selectedAnnotationId {
@@ -363,6 +307,30 @@ struct AnnotationEditorView: View {
         .onAppear {
             hasLLMApiKey = !settingsManager.settings.llmApiKey.isEmpty
         }
+        .onChange(of: redactionStyle) { _, style in
+            if let id = selectedAnnotationId, let index = annotations.firstIndex(where: { $0.id == id }), annotations[index].type == .blur {
+                annotations[index].redactionStyle = style
+            }
+        }
+        .onChange(of: selectedAnnotationId) { _, id in
+            if let selected = annotations.first(where: { $0.id == id }), selected.type == .blur {
+                redactionStyle = selected.redactionStyle
+            }
+        }
+        .onChange(of: snapshot) { old, _ in
+            if isRestoringHistory {
+                isRestoringHistory = false
+            } else if pendingSnapshot == nil {
+                pendingSnapshot = old
+            }
+        }
+        // A burst of changes (e.g. dragging) becomes one undo step once it settles
+        .task(id: snapshot) {
+            try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled else { return }
+            commitPendingSnapshot()
+            syncClipboard()
+        }
         // Each HUD hides itself; showing it again restarts the timer and closing the editor cancels it
         .task(id: showSavedHUD) { await hide($showSavedHUD, after: 2) }
         .task(id: showOCRResult) { await hide($showOCRResult, after: 3) }
@@ -403,43 +371,38 @@ struct AnnotationEditorView: View {
                     GeometryReader { imageGeometry in
                         Color.clear
                             .onAppear {
-                                imageSize = imageGeometry.size
-                                actualImageSize = imageGeometry.size
+                                canvasSizeChanged(to: imageGeometry.size)
                             }
                             .onChange(of: imageGeometry.size) { _, newSize in
-                                imageSize = newSize
-                                actualImageSize = newSize
+                                canvasSizeChanged(to: newSize)
                             }
                     }
                 )
                 .overlay(
                     AnnotationCanvasView(
-                    sourceImageData: imageData,
-                    annotations: $annotations,
-                    currentAnnotation: $currentAnnotation,
-                    selectedTool: selectedTool,
-                    selectedColor: NSColor(selectedColor),
-                    strokeWidth: strokeWidth,
-                    isAddingText: $isAddingText,
-                    textPosition: $textPosition,
-                    currentText: $currentText,
-                    selectedAnnotationId: $selectedAnnotationId,
-                    onSelectAnnotation: { point in
-                        selectAnnotationAt(point)
-                    },
-                    onDeleteSelected: {
-                        deleteSelectedAnnotation()
-                    },
-                    onUndo: {
-                        undo()
-                    },
-                    onColorPicked: { color, hex in
-                        hoveredColor = color
-                        hoveredColorHex = hex
-                    },
-                    onTextAdded: { text, position in
-                        addTextAnnotationDirect(text: text, position: position)
-                    }
+                        sourceImageData: imageData,
+                        annotations: $annotations,
+                        currentAnnotation: $currentAnnotation,
+                        selectedAnnotationId: $selectedAnnotationId,
+                        cropRect: $cropRect,
+                        selectedTool: selectedTool,
+                        selectedColor: NSColor(selectedColor),
+                        strokeWidth: strokeWidth,
+                        redactionStyle: redactionStyle,
+                        onDeleteSelected: deleteSelectedAnnotation,
+                        onUndo: undo,
+                        onRedo: redo,
+                        onSelectTool: { tool in
+                            withAnimation(.easeInOut(duration: 0.15)) { selectedTool = tool }
+                        },
+                        onColorPicked: { color, hex in
+                            hoveredColor = color
+                            hoveredColorHex = hex
+                        },
+                        onTextAdded: { text, position in
+                            addTextAnnotationDirect(text: text, position: position)
+                        },
+                        onTextEdited: editText
                     )
                 )
         }
@@ -506,9 +469,20 @@ struct AnnotationEditorView: View {
             type: .text,
             startPoint: position,
             color: NSColor(selectedColor),
-            text: text
+            text: text,
+            zIndex: annotations.count,
+            textBackground: textBackground
         )
         annotations.append(annotation)
+    }
+
+    private func editText(id: UUID, text: String) {
+        if text.isEmpty {
+            annotations.removeAll { $0.id == id }
+            selectedAnnotationId = nil
+        } else if let index = annotations.firstIndex(where: { $0.id == id }) {
+            annotations[index].text = text
+        }
     }
 
     // MARK: - Backdrop Settings Panel
@@ -830,6 +804,26 @@ struct AnnotationEditorView: View {
                     .fill(Color.primary.opacity(0.04))
             )
 
+            // Options for the active tool
+            if selectedTool == .blur || selectedAnnotation?.type == .blur {
+                Picker("Redaction", selection: $redactionStyle) {
+                    ForEach(RedactionStyle.allCases, id: \.self) { style in
+                        Image(systemName: style.icon).tag(style)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .frame(width: 140)
+                .help("Blur, pixelate, black or white. Solid black or white is safest for passwords and keys.")
+            }
+            if selectedTool == .text {
+                Toggle(isOn: $textBackground) {
+                    Image(systemName: "character.textbox")
+                }
+                .toggleStyle(.button)
+                .help("Put a contrasting box behind new text so it reads on any background")
+            }
+
             // Separator
             Rectangle()
                 .fill(Color.primary.opacity(0.1))
@@ -987,13 +981,38 @@ struct AnnotationEditorView: View {
                 .fill(Color.primary.opacity(0.1))
                 .frame(width: 1, height: 28)
 
-            // Undo/Clear
+            // Hiding information
+            HStack(spacing: 6) {
+                ToolbarActionButton(
+                    icon: isDetectingSensitiveData ? "hourglass" : "eye.slash",
+                    label: "Hide sensitive info",
+                    isDisabled: isDetectingSensitiveData,
+                    action: hideSensitiveData
+                )
+                if cropRect != nil {
+                    ToolbarActionButton(
+                        icon: "crop.rotate",
+                        label: "Reset crop",
+                        isDisabled: false,
+                        action: { cropRect = nil }
+                    )
+                }
+            }
+
+            // Undo/Redo/Clear
             HStack(spacing: 6) {
                 ToolbarActionButton(
                     icon: "arrow.uturn.backward",
                     label: L10n.Annotation.undo,
-                    isDisabled: annotations.isEmpty,
+                    isDisabled: !history.canUndo && pendingSnapshot == nil,
                     action: undo
+                )
+
+                ToolbarActionButton(
+                    icon: "arrow.uturn.forward",
+                    label: "Redo",
+                    isDisabled: !history.canRedo,
+                    action: redo
                 )
 
                 ToolbarActionButton(
@@ -1210,10 +1229,112 @@ struct AnnotationEditorView: View {
     }
 
     // MARK: - Actions
+    private var selectedAnnotation: Annotation? {
+        guard let selectedAnnotationId else { return nil }
+        return annotations.first { $0.id == selectedAnnotationId }
+    }
+
+    private var snapshot: EditorHistory.Snapshot {
+        EditorHistory.Snapshot(annotations: annotations, cropRect: cropRect)
+    }
+
+    private func commitPendingSnapshot() {
+        if let pending = pendingSnapshot, pending != snapshot {
+            history.record(pending)
+        }
+        pendingSnapshot = nil
+    }
+
     private func undo() {
-        guard !annotations.isEmpty else { return }
-        withAnimation(.easeInOut(duration: 0.2)) {
-            _ = annotations.removeLast()
+        commitPendingSnapshot()
+        guard let previous = history.undo(from: snapshot) else { return }
+        apply(previous)
+    }
+
+    private func redo() {
+        commitPendingSnapshot()
+        guard let next = history.redo(from: snapshot) else { return }
+        apply(next)
+    }
+
+    private func apply(_ state: EditorHistory.Snapshot) {
+        guard state != snapshot else { return }
+        isRestoringHistory = true
+        annotations = state.annotations
+        cropRect = state.cropRect
+        selectedAnnotationId = nil
+    }
+
+    /// Annotations are stored in canvas coordinates, so keep them on the same spot of the
+    /// screenshot when the window (and with it the canvas) changes size.
+    private func canvasSizeChanged(to newSize: CGSize) {
+        let reference = annotationSpaceSize ?? (imageSize == .zero ? nil : imageSize)
+        if let reference, reference.width > 0, reference.height > 0, newSize.width > 0, newSize.height > 0, reference != newSize {
+            let sx = newSize.width / reference.width
+            let sy = newSize.height / reference.height
+            if !annotations.isEmpty {
+                isRestoringHistory = true
+                annotations = annotations.map { $0.scaled(x: sx, y: sy) }
+            }
+            history.rescale(x: sx, y: sy)
+            pendingSnapshot = pendingSnapshot.map {
+                EditorHistory.Snapshot(annotations: $0.annotations.map { $0.scaled(x: sx, y: sy) }, cropRect: $0.cropRect)
+            }
+        }
+        annotationSpaceSize = nil
+        imageSize = newSize
+        actualImageSize = newSize
+    }
+
+    /// While the raw capture we put on the clipboard is still there, keep it in sync with the
+    /// edits so redacted information never lingers on the clipboard.
+    private func syncClipboard() {
+        guard settingsManager.settings.autoCopyToClipboard,
+              captureService.ownsClipboard(for: screenshotId) else { return }
+        captureService.replaceClipboardImage(with: renderAnnotatedImage(), for: screenshotId)
+    }
+
+    private func hideSensitiveData() {
+        isDetectingSensitiveData = true
+        let source = displayImage
+        Task {
+            defer { isDetectingSensitiveData = false }
+            let regions: [CGRect]
+            do {
+                regions = try await OCRService.shared.sensitiveTextRegions(in: source)
+            } catch OCRError.noTextFound {
+                regions = []
+            } catch {
+                hudMessage = "Could not scan: \(error.localizedDescription)"
+                withAnimation(.spring(response: 0.3)) { showSavedHUD = true }
+                return
+            }
+
+            let existing = annotations.filter { $0.type.isRedaction }.map(\.rect)
+            let newRedactions = regions
+                .map { region in
+                    CGRect(
+                        x: region.minX * imageSize.width,
+                        y: region.minY * imageSize.height,
+                        width: region.width * imageSize.width,
+                        height: region.height * imageSize.height
+                    ).insetBy(dx: -3, dy: -3)
+                }
+                .filter { rect in !existing.contains { $0.contains(CGPoint(x: rect.midX, y: rect.midY)) } }
+                .enumerated()
+                .map { offset, rect in
+                    Annotation(
+                        type: .blur,
+                        startPoint: rect.origin,
+                        endPoint: CGPoint(x: rect.maxX, y: rect.maxY),
+                        redactionStyle: redactionStyle,
+                        zIndex: annotations.count + offset
+                    )
+                }
+            annotations.append(contentsOf: newRedactions)
+
+            hudMessage = newRedactions.isEmpty ? "No sensitive info found" : "Hid \(newRedactions.count) item\(newRedactions.count == 1 ? "" : "s")"
+            withAnimation(.spring(response: 0.3)) { showSavedHUD = true }
         }
     }
 
@@ -1221,26 +1342,6 @@ struct AnnotationEditorView: View {
         withAnimation(.easeInOut(duration: 0.2)) {
             annotations.removeAll()
         }
-    }
-
-    private func cancelTextInput() {
-        withAnimation(.easeInOut(duration: 0.2)) {
-            isAddingText = false
-            currentText = ""
-        }
-    }
-
-    private func addTextAnnotation() {
-        guard !currentText.isEmpty else { return }
-
-        let annotation = Annotation(
-            type: .text,
-            startPoint: textPosition,
-            color: NSColor(selectedColor),
-            text: currentText
-        )
-        annotations.append(annotation)
-        cancelTextInput()
     }
 
     private func copyToClipboard() {
@@ -1266,7 +1367,8 @@ struct AnnotationEditorView: View {
 
         Task {
             do {
-                let text = try await OCRService.shared.extractText(from: displayImage)
+                // Read what the user will share, so redacted text stays hidden
+                let text = try await OCRService.shared.extractText(from: renderAnnotatedImage())
                 OCRService.shared.copyToClipboard(text)
                 ocrResult = text
             } catch {
@@ -1284,7 +1386,8 @@ struct AnnotationEditorView: View {
 
         Task {
             do {
-                let description = try await LLMService.shared.describeImage(displayImage)
+                // Never send redacted information to a third-party service
+                let description = try await LLMService.shared.describeImage(renderAnnotatedImage())
                 isDescribingImage = false
                 aiDescriptionIsError = false
                 aiDescriptionResult = description
@@ -1327,7 +1430,9 @@ struct AnnotationEditorView: View {
             captureType: screenshotCaptureType,
             annotations: annotations,
             extractedText: screenshotExtractedText,
-            aiDescription: screenshotAiDescription
+            aiDescription: screenshotAiDescription,
+            cropRect: cropRect,
+            annotationCanvasSize: imageSize
         )
 
         // The caller decides where this goes (PNG export, or back into an opened .dodo project)
@@ -1357,8 +1462,24 @@ struct AnnotationEditorView: View {
         savePanel.allowedContentTypes = [.init(filenameExtension: "dodo")!]
         savePanel.nameFieldStringValue = "Screenshot_\(DateFormatter.localizedString(from: Date(), dateStyle: .short, timeStyle: .short).replacingOccurrences(of: "/", with: "-").replacingOccurrences(of: ":", with: "-"))"
 
+        let hidesInformation = annotations.contains { $0.type.isRedaction } || cropRect != nil
+
         Task {
-            let response = if let window = NSApp.keyWindow {
+            let window = NSApp.keyWindow
+            // A project keeps the untouched screenshot so it can be edited again; anything
+            // blurred or cropped can be recovered from it, so it must not be shared.
+            if hidesInformation {
+                let alert = NSAlert()
+                alert.messageText = "Project files keep the original screenshot"
+                alert.informativeText = "Blurred, pixelated or cropped-out areas can be recovered from a .dodo file. Share an exported image instead."
+                alert.alertStyle = .warning
+                alert.addButton(withTitle: "Save Project")
+                alert.addButton(withTitle: "Cancel")
+                let choice = if let window { await alert.beginSheetModal(for: window) } else { alert.runModal() }
+                guard choice == .alertFirstButtonReturn else { return }
+            }
+
+            let response = if let window {
                 await savePanel.beginSheetModal(for: window)
             } else {
                 savePanel.runModal()
@@ -1379,6 +1500,7 @@ struct AnnotationEditorView: View {
             image: displayImage,
             annotations: annotations,
             canvasSize: imageSize,
+            cropRect: cropRect,
             backdrop: backdropEnabled ? BackdropStyle(
                 type: backdropType,
                 solidColor: selectedSolidColor,

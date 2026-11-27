@@ -54,6 +54,14 @@
 		E5D763B71CB81D2A5022306C /* AISettingsTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5D763B71CB81D2A5022306C /* AISettingsTab.swift */; };
 		E4829AE796040876269FB7E4 /* AboutTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4829AE796040876269FB7E4 /* AboutTab.swift */; };
 		TB0000000000000000000005 /* AnnotationRendererTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF0000000000000000000005 /* AnnotationRendererTests.swift */; };
+		E635C7DCEEEFF7C126B8DE98 /* Annotation+Geometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = F635C7DCEEEFF7C126B8DE98 /* Annotation+Geometry.swift */; };
+		EC82F2387CDE861040210282 /* Redactor.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC82F2387CDE861040210282 /* Redactor.swift */; };
+		E64E85F4882B88BFE630AC12 /* AnnotationDrawer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F64E85F4882B88BFE630AC12 /* AnnotationDrawer.swift */; };
+		E70D4E63507DAAF9AA32DA5F /* EditorHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = F70D4E63507DAAF9AA32DA5F /* EditorHistory.swift */; };
+		EE798DAA127735142DC9CD0E /* SensitiveDataDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE798DAA127735142DC9CD0E /* SensitiveDataDetector.swift */; };
+		TB0000000000000000000006 /* SensitiveDataDetectorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF0000000000000000000006 /* SensitiveDataDetectorTests.swift */; };
+		TB0000000000000000000007 /* RedactionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF0000000000000000000007 /* RedactionTests.swift */; };
+		TB0000000000000000000008 /* EditorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = TF0000000000000000000008 /* EditorTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -118,6 +126,14 @@
 		F5D763B71CB81D2A5022306C /* AISettingsTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AISettingsTab.swift"; sourceTree = "<group>"; };
 		F4829AE796040876269FB7E4 /* AboutTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AboutTab.swift"; sourceTree = "<group>"; };
 		TF0000000000000000000005 /* AnnotationRendererTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnnotationRendererTests.swift; sourceTree = "<group>"; };
+		F635C7DCEEEFF7C126B8DE98 /* Annotation+Geometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Annotation+Geometry.swift"; sourceTree = "<group>"; };
+		FC82F2387CDE861040210282 /* Redactor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Redactor.swift"; sourceTree = "<group>"; };
+		F64E85F4882B88BFE630AC12 /* AnnotationDrawer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AnnotationDrawer.swift"; sourceTree = "<group>"; };
+		F70D4E63507DAAF9AA32DA5F /* EditorHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "EditorHistory.swift"; sourceTree = "<group>"; };
+		FE798DAA127735142DC9CD0E /* SensitiveDataDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SensitiveDataDetector.swift"; sourceTree = "<group>"; };
+		TF0000000000000000000006 /* SensitiveDataDetectorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensitiveDataDetectorTests.swift; sourceTree = "<group>"; };
+		TF0000000000000000000007 /* RedactionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RedactionTests.swift; sourceTree = "<group>"; };
+		TF0000000000000000000008 /* EditorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -175,6 +191,7 @@
 			isa = PBXGroup;
 			children = (
 				B000000002 /* Screenshot.swift */,
+				F635C7DCEEEFF7C126B8DE98 /* Annotation+Geometry.swift */,
 				W0A1B2C3D4E5F6A7B8C9D0E1 /* WindowInfo.swift */,
 			);
 			path = Models;
@@ -199,6 +216,8 @@
 			children = (
 				B000000004 /* ScreenCaptureService.swift */,
 				SCB000001 /* ScreenCapturer.swift */,
+				FE798DAA127735142DC9CD0E /* SensitiveDataDetector.swift */,
+				FC82F2387CDE861040210282 /* Redactor.swift */,
 				B000000005 /* SettingsManager.swift */,
 				B000000006 /* HotkeyManager.swift */,
 				B000000015 /* OCRService.swift */,
@@ -256,6 +275,8 @@
 			isa = PBXGroup;
 			children = (
 				B000000014 /* AnnotationEditorView.swift */,
+				F70D4E63507DAAF9AA32DA5F /* EditorHistory.swift */,
+				F64E85F4882B88BFE630AC12 /* AnnotationDrawer.swift */,
 				F9F9390EB5097FE2E6E30AA4 /* AnnotationRenderer.swift */,
 				FD057DCF0D3CD0D4C4120934 /* ScrollWheelZoom.swift */,
 				FEF3205BCB09535BD128511F /* BackdropStyles.swift */,
@@ -303,6 +324,9 @@
 				TF0000000000000000000003 /* ImageTests.swift */,
 				TF0000000000000000000004 /* ProjectFileTests.swift */,
 				TF0000000000000000000005 /* AnnotationRendererTests.swift */,
+				TF0000000000000000000008 /* EditorTests.swift */,
+				TF0000000000000000000007 /* RedactionTests.swift */,
+				TF0000000000000000000006 /* SensitiveDataDetectorTests.swift */,
 			);
 			path = DodoShotTests;
 			sourceTree = "<group>";
@@ -406,6 +430,7 @@
 			files = (
 				A000000001 /* DodoShotApp.swift in Sources */,
 				A000000002 /* Screenshot.swift in Sources */,
+				E635C7DCEEEFF7C126B8DE98 /* Annotation+Geometry.swift in Sources */,
 				A000000003 /* MenuBarView.swift in Sources */,
 				A000000004 /* ScreenCaptureService.swift in Sources */,
 				A000000005 /* SettingsManager.swift in Sources */,
@@ -418,6 +443,8 @@
 				E24F2FBD94E764706711B2AF /* HotkeysSettingsTab.swift in Sources */,
 				E6AB6B276CAE4DF0D2009BD9 /* GeneralSettingsTab.swift in Sources */,
 				A000000012 /* AnnotationEditorView.swift in Sources */,
+				E70D4E63507DAAF9AA32DA5F /* EditorHistory.swift in Sources */,
+				E64E85F4882B88BFE630AC12 /* AnnotationDrawer.swift in Sources */,
 				E9F9390EB5097FE2E6E30AA4 /* AnnotationRenderer.swift in Sources */,
 				ED057DCF0D3CD0D4C4120934 /* ScrollWheelZoom.swift in Sources */,
 				EEF3205BCB09535BD128511F /* BackdropStyles.swift in Sources */,
@@ -442,6 +469,8 @@
 				IFA000001 /* ImageFormatAnalyzer.swift in Sources */,
 				LAA000001 /* LaunchAtLoginManager.swift in Sources */,
 				SCA000001 /* ScreenCapturer.swift in Sources */,
+				EE798DAA127735142DC9CD0E /* SensitiveDataDetector.swift in Sources */,
+				EC82F2387CDE861040210282 /* Redactor.swift in Sources */,
 				WH2A3B4C5D6E7F8A9B0C1D2E /* WelcomeHUDView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -455,6 +484,9 @@
 				TB0000000000000000000003 /* ImageTests.swift in Sources */,
 				TB0000000000000000000004 /* ProjectFileTests.swift in Sources */,
 				TB0000000000000000000005 /* AnnotationRendererTests.swift in Sources */,
+				TB0000000000000000000008 /* EditorTests.swift in Sources */,
+				TB0000000000000000000007 /* RedactionTests.swift in Sources */,
+				TB0000000000000000000006 /* SensitiveDataDetectorTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -595,7 +627,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 8SRW3TAJYW;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_ASSET_PATHS = "";
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
@@ -608,7 +640,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 2.2.0;
+				MARKETING_VERSION = 2.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.dodoshot.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -628,7 +660,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				DEVELOPMENT_TEAM = 8SRW3TAJYW;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_ASSET_PATHS = "";
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
@@ -641,7 +673,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 2.2.0;
+				MARKETING_VERSION = 2.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.dodoshot.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;

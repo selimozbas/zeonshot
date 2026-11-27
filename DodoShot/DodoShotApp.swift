@@ -103,6 +103,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPopoverD
                 AnnotationEditorWindowController.shared.showEditor(for: screenshot) { updatedScreenshot in
                     var updatedProject = project
                     updatedProject.annotations = updatedScreenshot.annotations
+                    updatedProject.cropRect = updatedScreenshot.cropRect
+                    updatedProject.annotationCanvasSize = updatedScreenshot.annotationCanvasSize
                     updatedProject.modifiedAt = Date()
                     do {
                         try updatedProject.save(to: url)

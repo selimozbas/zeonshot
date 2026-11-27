@@ -128,10 +128,30 @@ class ScreenCaptureService {
         window.orderFront(nil)
     }
 
+    /// The capture we last put on the clipboard, and the pasteboard state right after
+    @ObservationIgnored private var clipboardOwner: (id: UUID, changeCount: Int)?
+
     func copyToClipboard(_ screenshot: Screenshot) {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         pasteboard.writeObjects([screenshot.image])
+        clipboardOwner = (screenshot.id, pasteboard.changeCount)
+    }
+
+    /// True while the clipboard still holds this capture as we put it there
+    func ownsClipboard(for id: UUID) -> Bool {
+        guard let clipboardOwner else { return false }
+        return clipboardOwner.id == id && clipboardOwner.changeCount == NSPasteboard.general.changeCount
+    }
+
+    /// Replaces our own clipboard image (e.g. with the redacted version); never touches content
+    /// the user copied from somewhere else in the meantime.
+    func replaceClipboardImage(with image: NSImage, for id: UUID) {
+        guard ownsClipboard(for: id) else { return }
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.writeObjects([image])
+        clipboardOwner = (id, pasteboard.changeCount)
     }
 
     /// Start OCR capture - select an area and extract text
