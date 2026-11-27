@@ -41,7 +41,7 @@ Native macOS menu bar app built with SwiftUI + AppKit. Runs as a menu bar item (
 
 - **ScreenCaptureService** — Central capture orchestrator. Manages area/window/fullscreen/scrolling/OCR/timed captures. Creates overlay windows per-screen, captures via ScreenCaptureKit (`ScreenCapturer` wraps `SCScreenshotManager`), and routes completed captures to the annotation editor.
 - **SettingsManager** — Persists `AppSettings` to UserDefaults as JSON. Settings auto-save on `didSet` and auto-apply appearance mode.
-- **HotkeyManager** — Global keyboard shortcuts via `CGEvent` tap (requires Accessibility permission).
+- **HotkeyManager** — Global shortcuts via Carbon `RegisterEventHotKey`. Needs no permission and keeps working while another app holds Secure Keyboard Entry (a `CGEvent` tap goes blind then). macOS's own Screenshots shortcuts (⌘⇧3/4/5) still win while enabled; `SystemShortcutConflicts` detects that and Settings › Hotkeys offers fixes.
 - **FloatingWindowService** — Manages pinned always-on-top screenshot windows with opacity/click-through controls.
 - **PermissionManager** — Checks Screen Recording and Accessibility permissions.
 - **ScrollingCaptureService** — Auto-scrolls a window and stitches captures.
@@ -59,7 +59,7 @@ Native macOS menu bar app built with SwiftUI + AppKit. Runs as a menu bar item (
 - **Capture flow:** `ScreenCaptureService.completeCapture()` converts to PNG data once, then passes raw data (not NSImage references) to the editor via `openEditorDirectly()`.
 - **Coordinate systems:** Area/OCR/fullscreen capture the whole display through an `SCContentFilter` at its pixel density and crop the overlay-local rect (top-left origin, points), so no global-coordinate conversion is needed for multi-monitor. Retina scaling: always use point sizes (not pixel sizes) when creating `NSImage` from `CGImage`.
 - **API keys** live in the Keychain (`KeychainStore` in `SettingsManager.swift`), never in the UserDefaults JSON.
-- **Hotkeys** are stored as key code + modifiers (`Hotkey`) and matched by `HotkeyManager`; Settings records them live.
+- **Hotkeys** are stored as key code + modifiers (`Hotkey`) and registered by `HotkeyManager`; Settings records them live (hot keys are unregistered while recording).
 - **One drawing path for preview and export:** `AnnotationDrawer` draws annotations for both the editor canvas and `AnnotationRenderer`, so what the user sees is what gets saved. Never add type-specific drawing to only one of them.
 - **Redaction burns real pixels:** blur/pixelate run Core Image on the screenshot (`Redactor`); solid styles are opaque fills; if processing fails the area is covered in black (fail closed). OCR and AI description read the rendered (redacted) image, never the original.
 - **Annotation coordinates** are canvas points (top-left origin). `Screenshot.annotationCanvasSize` records the canvas size they were drawn at, and the editor rescales on resize. Crop is stored normalized (0...1). `.dodo` files are version 2 and keep the original image, so the editor warns before saving a project that hides information.
@@ -73,7 +73,7 @@ Native macOS menu bar app built with SwiftUI + AppKit. Runs as a menu bar item (
 ## Required macOS permissions
 
 - **Screen Recording** (`ScreenCapture`) — For ScreenCaptureKit
-- **Accessibility** — For global hotkey event tap via `AXIsProcessTrusted()`
+- **Accessibility** — Still requested by onboarding, but nothing depends on it any more since hotkeys moved to `RegisterEventHotKey`
 
 The app polls for permission changes every 2 seconds until both are granted.
 

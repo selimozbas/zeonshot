@@ -646,15 +646,6 @@ struct Hotkey: Codable, Equatable {
         if flags.contains(.command) { symbols += "⌘" }
         return symbols + key
     }
-
-    func matches(keyCode: Int64, flags: CGEventFlags) -> Bool {
-        var eventFlags: NSEvent.ModifierFlags = []
-        if flags.contains(.maskCommand) { eventFlags.insert(.command) }
-        if flags.contains(.maskShift) { eventFlags.insert(.shift) }
-        if flags.contains(.maskAlternate) { eventFlags.insert(.option) }
-        if flags.contains(.maskControl) { eventFlags.insert(.control) }
-        return Int64(self.keyCode) == keyCode && eventFlags == modifierFlags
-    }
 }
 
 struct HotkeySettings: Codable, Equatable {

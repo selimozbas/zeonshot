@@ -5,7 +5,6 @@ import AppKit
 struct HotkeysSettingsTab: View {
     @Environment(\.settingsManager) private var settingsManager
     @State private var conflicts: [Hotkey] = []
-    @State private var accessibilityGranted = AXIsProcessTrusted()
 
     var body: some View {
         ScrollView {
@@ -52,17 +51,13 @@ struct HotkeysSettingsTab: View {
                     }
                 }
 
-                if !accessibilityGranted {
-                    PermissionsNotice()
-                }
             }
             .padding(20)
         }
-        // Both can change in System Settings while this tab is open
+        // macOS's shortcuts can be turned off in System Settings while this tab is open
         .task {
             while !Task.isCancelled {
                 conflicts = SystemShortcutConflicts.current(for: settingsManager.settings.hotkeys)
-                accessibilityGranted = AXIsProcessTrusted()
                 try? await Task.sleep(for: .seconds(1))
             }
         }
@@ -208,57 +203,3 @@ struct HotkeyRow: View {
     }
 }
 
-// MARK: - Permissions Notice
-struct PermissionsNotice: View {
-    @State private var isHovered = false
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "exclamationmark.shield")
-                .font(.system(size: 20))
-                .foregroundStyle(.orange)
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text(L10n.Settings.permissions)
-                    .font(.system(size: 12, weight: .medium))
-
-                Text(L10n.Settings.permissionsDescription)
-                    .font(.system(size: 11))
-                    .foregroundStyle(.secondary)
-            }
-
-            Spacer()
-
-            Button(action: openAccessibilitySettings) {
-                Text(L10n.Settings.openSettings)
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(
-                        RoundedRectangle(cornerRadius: 6)
-                            .fill(Color.orange)
-                    )
-            }
-            .buttonStyle(.plain)
-            .onHover { hovering in
-                isHovered = hovering
-            }
-        }
-        .padding(16)
-        .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(Color.orange.opacity(0.08))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12)
-                        .stroke(Color.orange.opacity(0.2), lineWidth: 1)
-                )
-        )
-    }
-
-    private func openAccessibilitySettings() {
-        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
-            NSWorkspace.shared.open(url)
-        }
-    }
-}

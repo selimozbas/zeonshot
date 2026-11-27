@@ -28,7 +28,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPopoverD
     func applicationDidFinishLaunching(_ notification: Notification) {
         Self.current = self
 
-        // Unit tests are hosted in the app; don't show onboarding or install event taps under them
+        // Unit tests are hosted in the app; don't show onboarding or register global shortcuts under them
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
 
         // Initialize services
@@ -42,26 +42,16 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPopoverD
         // Setup menu bar
         setupMenuBar()
 
-        // Show permission onboarding if needed, then register hotkeys
+        // System hot keys need no permission, so shortcuts work right away
+        hotkeyManager.registerHotkeys()
+
+        // Show permission onboarding if needed
         PermissionOnboardingWindowController.shared.showIfNeeded { [weak self] in
-            self?.checkPermissionsAndRegisterHotkeys()
+            PermissionManager.shared.checkPermissions()
             self?.startPermissionMonitoring()
 
             // Show welcome HUD with shortcuts after permissions are set up
             WelcomeHUDWindowController.shared.showIfNeeded()
-        }
-    }
-
-    private func checkPermissionsAndRegisterHotkeys() {
-        let permissionManager = PermissionManager.shared
-        permissionManager.checkPermissions()
-
-        // Try to register hotkeys directly using AXIsProcessTrusted
-        // This is more reliable than the cached isAccessibilityGranted value
-        if AXIsProcessTrusted() {
-            hotkeyManager.registerHotkeys()
-        } else if permissionManager.isAccessibilityGranted {
-            hotkeyManager.registerHotkeys()
         }
     }
 
@@ -72,15 +62,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPopoverD
         // Don't stop polling — macOS can revoke permissions at any time
         // (e.g. after app updates with ad-hoc signing), and
         // CGPreflightScreenCaptureAccess caches stale results per-process.
-        permissionMonitorTask = Task { [weak self] in
+        permissionMonitorTask = Task {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(5))
                 PermissionManager.shared.checkPermissions()
-
-                // Register hotkeys once accessibility is granted
-                if AXIsProcessTrusted() {
-                    self?.hotkeyManager.registerHotkeys()
-                }
             }
         }
     }
