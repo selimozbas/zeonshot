@@ -42,31 +42,31 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Copyright © 2024 Bluewave Labs. Alle Rechte vorbehalten."
+            "value": "© 2025 Bluewave Labs, © 2026 Selim Ozbas. MIT License."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Copyright © 2024 Bluewave Labs. All rights reserved."
+            "value": "© 2025 Bluewave Labs, © 2026 Selim Ozbas. MIT License."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Copyright © 2024 Bluewave Labs. Todos los derechos reservados."
+            "value": "© 2025 Bluewave Labs, © 2026 Selim Ozbas. MIT License."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Copyright © 2024 Bluewave Labs. Tous droits réservés."
+            "value": "© 2025 Bluewave Labs, © 2026 Selim Ozbas. MIT License."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Telif Hakkı © 2024 Bluewave Labs. Tüm hakları saklıdır."
+            "value": "© 2025 Bluewave Labs, © 2026 Selim Ozbas. MIT License."
           }
         }
       }
