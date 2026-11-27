@@ -22,8 +22,8 @@ Needs the one-time notary profile: `xcrun notarytool store-credentials DodoShotN
 
 **IMPORTANT:** Always reset permissions when deploying a new build to test the onboarding flow:
 ```bash
-tccutil reset ScreenCapture com.dodoshot.app
-tccutil reset Accessibility com.dodoshot.app
+tccutil reset ScreenCapture com.selimozbas.dodoshot
+tccutil reset Accessibility com.selimozbas.dodoshot
 ```
 
 Run the unit tests (Swift Testing, hosted in the app; `AppDelegate` skips its setup when `XCTestConfigurationFilePath` is set):
@@ -89,4 +89,4 @@ Onboarding polls every second until Screen Recording is granted; after that the 
 - UI strings live in `Resources/Localizable.xcstrings` (String Catalog, 5 languages); keys are read via `"key".localized` / `L10n`
 - Draw offscreen images with `NSImage.rendered(size:scale:)` (`Extensions/NSImage+Rendering.swift`), not `lockFocus()`
 - MARK comments for section organization
-- Bundle ID: `com.dodoshot.app`
+- Bundle ID: `com.selimozbas.dodoshot` (fork of DodoApps/dodoshot, which uses `com.dodoshot.app`; settings are migrated from that domain once). The `.dodo` type identifier `com.dodoshot.project` is unchanged so project files stay compatible.

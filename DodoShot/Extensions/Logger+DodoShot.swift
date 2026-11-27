@@ -2,7 +2,7 @@ import Foundation
 import os
 
 extension Logger {
-    private static let subsystem = Bundle.main.bundleIdentifier ?? "com.dodoshot.app"
+    private static let subsystem = Bundle.main.bundleIdentifier ?? "com.selimozbas.dodoshot"
 
     static let app = Logger(subsystem: subsystem, category: "app")
     static let capture = Logger(subsystem: subsystem, category: "capture")

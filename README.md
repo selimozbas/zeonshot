@@ -20,8 +20,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-macOS%2014%2B-blue?style=flat-square" alt="Platform">
-  <img src="https://img.shields.io/badge/Swift-5.9-orange?style=flat-square" alt="Swift">
+  <img src="https://img.shields.io/badge/Platform-macOS%2026%2B-blue?style=flat-square" alt="Platform">
+  <img src="https://img.shields.io/badge/Swift-6-orange?style=flat-square" alt="Swift">
   <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="License">
 </p>
 
@@ -31,6 +31,15 @@
 
 DodoShot is a lightweight, native macOS screenshot application built with SwiftUI. Inspired by CleanShot X, it provides a beautiful and intuitive interface for capturing, annotating, and managing screenshots — completely free and open source.
 
+> **This is a fork** of [DodoApps/dodoshot](https://github.com/DodoApps/dodoshot) (MIT). Main differences:
+> - Capture through ScreenCaptureKit (macOS 26+), Swift 6 with strict concurrency
+> - Blur and pixelate really hide information in saved images, plus one-click hiding of emails, card numbers, IBANs, keys and phone numbers
+> - Crop, spotlight, resize handles, full undo/redo and single-key tool shortcuts in the editor
+> - Shortcuts keep working while another app holds Secure Keyboard Entry
+> - Signed with a Developer ID and notarized by Apple — no `xattr` workaround needed
+>
+> It uses its own bundle ID (`com.selimozbas.dodoshot`), so it can be installed next to the original.
+
 ## Features
 
 ### Capture modes
@@ -38,14 +47,6 @@ DodoShot is a lightweight, native macOS screenshot application built with SwiftU
 - **Window capture** — Capture specific application windows
 - **Fullscreen capture** — Capture your entire screen
 - **Scrolling capture** — Capture long pages by automatically scrolling and stitching
-
-### Quick overlay
-- Compact corner overlay appears after capture for immediate actions
-- Auto-dismiss with configurable timeout (pauses on hover)
-- Drag-and-drop thumbnail directly into other apps
-- Quick actions: copy, save, annotate, pin
-- Swipe to dismiss
-- Stacking overlays for multiple captures
 
 ### Floating screenshots
 - Pin any screenshot as an always-on-top floating window
@@ -56,23 +57,26 @@ DodoShot is a lightweight, native macOS screenshot application built with SwiftU
 
 ### Annotation tools
 - **Arrows, rectangles, ellipses, and lines** — Basic shapes
-- **Text annotations** — Add labels and notes
-- **Callouts** — Speech bubble annotations with customizable arrow direction
-- **Blur** — Obscure sensitive information
-- **Pixelate** — Privacy redaction with adjustable intensity
-- **Highlight** — Draw attention to important content
+- **Text annotations** — Double-click to edit, optional contrasting background
+- **Blur, pixelate, black or white box** — Applied to the actual pixels of the saved image
+- **Hide sensitive info** — Finds emails, phone numbers, card numbers, IBANs, IP addresses and API keys with on-device OCR and covers them
+- **Highlight** — Marker-style highlight that keeps text readable
+- **Spotlight** — Dims everything except the area you want to show
+- **Crop** — Non-destructive, applied on export
 - **Freehand drawing** — Sketch freely
 - **Step counters** — Numbered markers for tutorials (supports 1,2,3 / A,B,C / I,II,III formats)
-- **Eraser** — Remove parts of annotations
-- **Color picker** — 9 preset colors plus on-canvas color sampling
+- **Eraser** — Removes whole annotations
+- **Color picker** — Preset colors plus on-canvas color sampling
 - **Adjustable stroke width** — Fine-tune line thickness
 - **Layer management** — Bring forward, send backward, arrange z-order
+- **Undo/redo** — ⌘Z / ⌘⇧Z for every edit, including moves and crops
 
 ### Annotation selection and movement
 - Select any annotation to modify it
-- Drag to reposition annotations
+- Drag to reposition, drag the handles to resize
 - Change color or stroke width of selected annotations
 - Delete selected annotations
+- Single-key tool shortcuts: V select, A arrow, R rectangle, O ellipse, L line, T text, B blur, P pixelate, H highlight, D draw, E eraser, N step, S spotlight, C crop
 
 ### Measurement tools
 - Pixel ruler for measuring on-screen elements
@@ -81,7 +85,7 @@ DodoShot is a lightweight, native macOS screenshot application built with SwiftU
 ### Productivity features
 - Auto-copy to clipboard after capture
 - Capture history with grid/list views
-- Hide desktop icons during capture
+- Hide desktop icons during capture (without restarting Finder)
 - Global keyboard shortcuts
 - Customizable backdrop behind screenshots in editor
 
@@ -106,31 +110,18 @@ DodoShot is a lightweight, native macOS screenshot application built with SwiftU
 - Accessibility permission (optional) — lets DodoShot use ⌘⇧3/4/5 without turning off macOS's screenshot shortcuts
 - Screen Recording permission
 
-### Homebrew (Recommended)
-```bash
-brew tap DodoApps/tap
-brew install --cask dodoshot
-xattr -cr /Applications/DodoShot.app
-```
-
-> **Note:** The `xattr` command removes the quarantine flag. This is required because the app is not signed with an Apple Developer certificate.
-
 ### Download DMG
-1. Download the latest DMG from [Releases](https://github.com/DodoApps/dodoshot/releases)
+1. Download the latest DMG from [Releases](https://github.com/selimozbas/dodoshot/releases)
 2. Open the DMG and drag DodoShot to Applications
-3. **Important:** Run this command in Terminal to remove the quarantine flag:
-   ```bash
-   xattr -cr /Applications/DodoShot.app
-   ```
-4. Launch DodoShot from Applications
+3. Launch DodoShot and allow Screen Recording when asked
 
-> **Note:** The `xattr` command is required because the app is not signed with an Apple Developer certificate. This is safe for open-source software where you can verify the source code.
+The app is signed with a Developer ID and notarized by Apple, so it opens without warnings.
 
 ### Build from source
 1. Clone the repository:
    ```bash
-   git clone https://github.com/DodoApps/dodoshot.git
-   cd dodoshot/DodoShot
+   git clone https://github.com/selimozbas/dodoshot.git
+   cd dodoshot
    ```
 
 2. Open in Xcode:
@@ -145,12 +136,7 @@ xattr -cr /Applications/DodoShot.app
 1. Launch DodoShot — it runs in your menu bar
 2. Click the menu bar icon or use keyboard shortcuts
 3. Select a capture mode
-4. After capture, use the quick overlay to:
-   - Copy to clipboard
-   - Save to file
-   - Open annotation editor
-   - Pin as floating window
-   - Drag thumbnail to other apps
+4. After capture, the annotation editor opens — draw, hide sensitive information, crop, then save or copy
 5. Access capture history from the menu bar
 
 ## Keyboard shortcuts
@@ -161,7 +147,7 @@ xattr -cr /Applications/DodoShot.app
 | Window capture | ⌘⇧5 |
 | Fullscreen capture | ⌘⇧3 |
 
-Shortcuts can be customized in Settings → Hotkeys.
+Shortcuts can be customized in Settings → Hotkeys. macOS uses the same combinations for its own screenshot tool; allow Accessibility (optional) and DodoShot takes them over, or pick different shortcuts.
 
 ## Project structure
 
@@ -173,7 +159,7 @@ DodoShot/
 ├── Views/
 │   ├── MenuBarView.swift      # Menu bar interface
 │   ├── Capture/               # Capture selection views
-│   ├── Overlay/               # Quick overlay after capture
+│   ├── Overlay/               # Welcome HUD
 │   ├── History/               # Capture history panel
 │   ├── Annotation/            # Annotation editor
 │   ├── Settings/              # Settings window
@@ -201,8 +187,8 @@ Contributions are welcome! Here's how you can help:
 
 ### Development setup
 1. Fork and clone the repository
-2. Open in Xcode 15+
-3. Build and run
+2. Open in Xcode 26+
+3. Build and run; run the tests with `xcodebuild test -project DodoShot.xcodeproj -scheme DodoShot -destination 'platform=macOS'`
 4. Make your changes
 5. Test thoroughly
 6. Submit a PR
@@ -225,4 +211,4 @@ Contributions are welcome! Here's how you can help:
 
 ## License
 
-DodoShot is released under the MIT License. See [LICENSE](LICENSE) for details.
+DodoShot is released under the MIT License. See [LICENSE](LICENSE) for details. The original project is © 2025 Bluewave Labs ([DodoApps/dodoshot](https://github.com/DodoApps/dodoshot)); changes in this fork are © 2026 Selim Ozbas.

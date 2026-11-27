@@ -122,7 +122,7 @@ struct AboutTab: View {
     }
 
     private func openGitHub() {
-        if let url = URL(string: "https://github.com/bluewave-labs/DodoShot") {
+        if let url = URL(string: "https://github.com/selimozbas/dodoshot") {
             NSWorkspace.shared.open(url)
         }
     }

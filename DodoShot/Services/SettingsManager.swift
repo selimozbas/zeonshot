@@ -17,7 +17,16 @@ class SettingsManager {
     private let userDefaults = UserDefaults.standard
     private let settingsKey = "DodoShotSettings"
 
+    /// Bundle ID of the upstream DodoShot, which this fork used before 2.4.1
+    private static let legacyDomain = "com.dodoshot.app"
+
     private init() {
+        // Carry settings over from the old bundle ID once, so an update doesn't reset shortcuts and folders
+        if userDefaults.data(forKey: settingsKey) == nil,
+           let legacy = UserDefaults(suiteName: Self.legacyDomain)?.data(forKey: settingsKey) {
+            userDefaults.set(legacy, forKey: settingsKey)
+        }
+
         var loaded = AppSettings.default
         if let data = userDefaults.data(forKey: settingsKey) {
             do {
@@ -89,7 +98,7 @@ class SettingsManager {
 
 /// Stores LLM API keys as generic passwords so they never land in the preferences plist.
 enum KeychainStore {
-    private static let service = "com.dodoshot.app.api-keys"
+    private static let service = "com.selimozbas.dodoshot.api-keys"
 
     private static func query(for provider: LLMProvider) -> [String: Any] {
         [
