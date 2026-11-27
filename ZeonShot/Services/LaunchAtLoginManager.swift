@@ -26,6 +26,15 @@ class LaunchAtLoginManager {
         }
     }
 
+    /// Called at launch. After settings were carried over from an older bundle ID, the login item
+    /// still belongs to the old app, so register this one; otherwise show what the system really does.
+    func reconcile(afterMigration migrated: Bool) {
+        if migrated && SettingsManager.shared.settings.launchAtStartup {
+            setEnabled(true)
+        }
+        syncWithSystemState()
+    }
+
     /// Sync the setting with the actual system state
     func syncWithSystemState() {
         let isSystemEnabled = SMAppService.mainApp.status == .enabled

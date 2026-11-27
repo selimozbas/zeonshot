@@ -567,6 +567,9 @@ struct AppSettings: Codable {
         self.saveHistory = saveHistory
     }
 
+    /// The default template before the rename to ZeonShot (2.5.0)
+    static let legacyFilenameTemplate = "DodoShot_{date}_{time}"
+
     static var `default`: AppSettings {
         let desktopPath = FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first?.path ?? "~/Desktop"
         let screenshotsPath = (desktopPath as NSString).appendingPathComponent("Screenshots")

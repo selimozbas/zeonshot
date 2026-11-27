@@ -20,16 +20,23 @@ class SettingsManager {
     /// Earlier bundle IDs, newest first: this app before 2.5.0 (still named DodoShot) and the upstream DodoShot
     private static let legacyDomains = ["com.selimozbas.dodoshot", "com.dodoshot.app"]
 
+    /// The bundle ID whose settings were carried over on this launch, if any
+    let migratedFromDomain: String?
+
     private init() {
         // Carry settings over from the old bundle ID once, so an update doesn't reset shortcuts and folders
+        var migratedFrom: String?
         if userDefaults.data(forKey: settingsKey) == nil {
             for domain in Self.legacyDomains {
                 if let legacy = UserDefaults(suiteName: domain)?.data(forKey: settingsKey) {
                     userDefaults.set(legacy, forKey: settingsKey)
+                    migratedFrom = domain
+                    Logger.app.info("Migrated settings from \(domain)")
                     break
                 }
             }
         }
+        migratedFromDomain = migratedFrom
 
         var loaded = AppSettings.default
         if let data = userDefaults.data(forKey: settingsKey) {
@@ -51,10 +58,30 @@ class SettingsManager {
         loaded.anthropicApiKey = KeychainStore.get(.anthropic)
         loaded.openaiApiKey = KeychainStore.get(.openai)
 
+        var changedOnMigration = false
+        if let migratedFrom {
+            // The old app's keys live under its own Keychain service; copy them once
+            // (macOS may ask once, since the items belong to the old app)
+            for provider in LLMProvider.allCases where KeychainStore.get(provider).isEmpty {
+                let legacyKey = KeychainStore.get(provider, service: KeychainStore.legacyService(for: migratedFrom))
+                guard !legacyKey.isEmpty else { continue }
+                KeychainStore.set(legacyKey, for: provider)
+                switch provider {
+                case .anthropic: loaded.anthropicApiKey = legacyKey
+                case .openai: loaded.openaiApiKey = legacyKey
+                }
+            }
+            // Only the untouched default follows the rename; a custom template stays as the user wrote it
+            if loaded.filenameTemplate == AppSettings.legacyFilenameTemplate {
+                loaded.filenameTemplate = AppSettings.default.filenameTemplate
+                changedOnMigration = true
+            }
+        }
+
         self.settings = loaded
         self.storedKeys = [.anthropic: loaded.anthropicApiKey, .openai: loaded.openaiApiKey]
         HotkeyManager.shared.updateBindings(loaded.hotkeys)
-        if hadLegacyKeys {
+        if hadLegacyKeys || changedOnMigration {
             save()
         }
         applyAppearance()
@@ -104,7 +131,12 @@ class SettingsManager {
 enum KeychainStore {
     private static let service = "com.selimozbas.zeonshot.api-keys"
 
-    private static func query(for provider: LLMProvider) -> [String: Any] {
+    /// The service an earlier bundle ID stored its keys under (`com.dodoshot.app` kept them in its settings JSON instead)
+    static func legacyService(for bundleID: String) -> String {
+        "\(bundleID).api-keys"
+    }
+
+    private static func query(for provider: LLMProvider, service: String = service) -> [String: Any] {
         [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -112,8 +144,8 @@ enum KeychainStore {
         ]
     }
 
-    static func get(_ provider: LLMProvider) -> String {
-        var query = query(for: provider)
+    static func get(_ provider: LLMProvider, service: String = service) -> String {
+        var query = query(for: provider, service: service)
         query[kSecReturnData as String] = true
         query[kSecMatchLimit as String] = kSecMatchLimitOne
 

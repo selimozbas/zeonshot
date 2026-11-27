@@ -35,6 +35,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPopoverD
         captureService = ScreenCaptureService.shared
         hotkeyManager = HotkeyManager.shared
 
+        LaunchAtLoginManager.shared.reconcile(afterMigration: SettingsManager.shared.migratedFromDomain != nil)
+
         // Set activation policy based on user preference
         let showInDock = SettingsManager.shared.settings.showInDock
         NSApp.setActivationPolicy(showInDock ? .regular : .accessory)
