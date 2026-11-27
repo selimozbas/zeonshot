@@ -6,15 +6,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Open in Xcode and build with ⌘R:
 ```bash
-open DodoShot.xcodeproj
+open ZeonShot.xcodeproj
 ```
 
 Command-line build:
 ```bash
-xcodebuild -project DodoShot.xcodeproj -scheme DodoShot -configuration Debug build
+xcodebuild -project ZeonShot.xcodeproj -scheme ZeonShot -configuration Debug build
 ```
 
-Release for distribution outside the App Store (Developer ID signed, notarized, stapled; writes `release/DodoShot-<version>.dmg` and `.zip`):
+Release for distribution outside the App Store (Developer ID signed, notarized, stapled; writes `release/ZeonShot-<version>.dmg` and `.zip`):
 ```bash
 scripts/release.sh
 ```
@@ -22,20 +22,20 @@ Needs the one-time notary profile: `xcrun notarytool store-credentials DodoShotN
 
 **IMPORTANT:** Always reset permissions when deploying a new build to test the onboarding flow:
 ```bash
-tccutil reset ScreenCapture com.selimozbas.dodoshot
-tccutil reset Accessibility com.selimozbas.dodoshot
+tccutil reset ScreenCapture com.selimozbas.zeonshot
+tccutil reset Accessibility com.selimozbas.zeonshot
 ```
 
 Run the unit tests (Swift Testing, hosted in the app; `AppDelegate` skips its setup when `XCTestConfigurationFilePath` is set):
 ```bash
-xcodebuild test -project DodoShot.xcodeproj -scheme DodoShot -destination 'platform=macOS'
+xcodebuild test -project ZeonShot.xcodeproj -scheme ZeonShot -destination 'platform=macOS'
 ```
 
 Requires Xcode 26+, macOS 26.0+. The project builds in Swift 6 language mode with Swift 6.2 approachable concurrency and **default actor isolation = MainActor**: everything is main-actor unless marked `nonisolated`; CPU/network work that must leave the main actor is a `@concurrent` function (see `OCRService`, `LLMService`).
 
 ## Architecture
 
-Native macOS menu bar app built with SwiftUI + AppKit. Runs as a menu bar item (NSStatusItem) with left-click popover and right-click context menu. Uses `NSApplicationDelegateAdaptor` in `DodoShotApp.swift` to bridge SwiftUI app lifecycle with AppKit window management.
+Native macOS menu bar app built with SwiftUI + AppKit. Runs as a menu bar item (NSStatusItem) with left-click popover and right-click context menu. Uses `NSApplicationDelegateAdaptor` in `ZeonShotApp.swift` to bridge SwiftUI app lifecycle with AppKit window management.
 
 ### Singleton services (all use `static let shared`)
 
@@ -62,13 +62,13 @@ Native macOS menu bar app built with SwiftUI + AppKit. Runs as a menu bar item (
 - **Hotkeys** are stored as key code + modifiers (`Hotkey`) and registered by `HotkeyManager`; Settings records them live (hot keys are unregistered while recording).
 - **One drawing path for preview and export:** `AnnotationDrawer` draws annotations for both the editor canvas and `AnnotationRenderer`, so what the user sees is what gets saved. Never add type-specific drawing to only one of them.
 - **Redaction burns real pixels:** blur/pixelate run Core Image on the screenshot (`Redactor`); solid styles are opaque fills; if processing fails the area is covered in black (fail closed). OCR and AI description read the rendered (redacted) image, never the original.
-- **Annotation coordinates** are canvas points (top-left origin). `Screenshot.annotationCanvasSize` records the canvas size they were drawn at, and the editor rescales on resize. Crop is stored normalized (0...1). `.dodo` files are version 2 and keep the original image, so the editor warns before saving a project that hides information.
+- **Annotation coordinates** are canvas points (top-left origin). `Screenshot.annotationCanvasSize` records the canvas size they were drawn at, and the editor rescales on resize. Crop is stored normalized (0...1). Project files (`.zeon`, version 2) keep the original image, so the editor warns before saving a project that hides information.
 - **Undo/redo** stores whole snapshots (`EditorHistory`); bursts of changes settle into one step after 400 ms.
 - **CaptureWindow** (subclass of NSWindow) — Intercepts ESC key at three levels (`keyDown`, `cancelOperation`, `performKeyEquivalent`) to prevent app termination during capture.
 
 ### File format
 
-`.dodo` project files are JSON-encoded `DodoShotProject` structs containing PNG image data + annotations. Backward-compatible decoding uses `decodeIfPresent` with defaults for newer fields.
+`.zeon` project files (and DodoShot's `.dodo`, same format) are JSON-encoded `ZeonShotProject` structs containing PNG image data + annotations. Backward-compatible decoding uses `decodeIfPresent` with defaults for newer fields.
 
 ## Required macOS permissions
 
@@ -85,8 +85,8 @@ Onboarding polls every second until Screen Recording is granted; after that the 
 - Structured concurrency instead of `DispatchQueue`, `Timer` and completion handlers. Don't sleep to wait for UI: react to the event (e.g. `AppDelegate.closePopover(then:)`), filter our own windows out of captures instead of hiding them, and tie timed UI (HUD auto-hide) to the view with `.task(id:)`
 - Don't swallow errors with `try?` unless failure is an expected outcome; log via `Logger` and tell the user with `NSAlert.presentWarning` (sheet on the frontmost window) rather than `runModal()`
 - Exported images are drawn by `AnnotationRenderer` (pure, tested), not inside the editor view
-- Logging through the `Logger` categories in `Extensions/Logger+DodoShot.swift`, never `print`/`NSLog`
+- Logging through the `Logger` categories in `Extensions/Logger+ZeonShot.swift`, never `print`/`NSLog`
 - UI strings live in `Resources/Localizable.xcstrings` (String Catalog, 5 languages); keys are read via `"key".localized` / `L10n`
 - Draw offscreen images with `NSImage.rendered(size:scale:)` (`Extensions/NSImage+Rendering.swift`), not `lockFocus()`
 - MARK comments for section organization
-- Bundle ID: `com.selimozbas.dodoshot` (fork of DodoApps/dodoshot, which uses `com.dodoshot.app`; settings are migrated from that domain once). The `.dodo` type identifier `com.dodoshot.project` is unchanged so project files stay compatible.
+- Bundle ID: `com.selimozbas.zeonshot`. ZeonShot is based on DodoApps/dodoshot (bundle ID `com.dodoshot.app`) and was published as DodoShot with `com.selimozbas.dodoshot` before 2.5.0; settings are migrated once from those domains (`SettingsManager.legacyDomains`). Keep the `DodoShotSettings` defaults key and the `DodoShotNotary` notary profile name: renaming them would lose users' settings and the stored notarization credentials.

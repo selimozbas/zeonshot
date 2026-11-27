@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="icon.png" alt="DodoShot Logo" width="120" height="120">
+  <img src="icon.png" alt="ZeonShot Logo" width="120" height="120">
 </p>
 
-<h1 align="center">DodoShot</h1>
+<h1 align="center">ZeonShot</h1>
 
 <p align="center">
   <strong>A beautiful, open-source screenshot tool for macOS</strong>
@@ -29,16 +29,16 @@
 
 ## About
 
-DodoShot is a lightweight, native macOS screenshot application built with SwiftUI. Inspired by CleanShot X, it provides a beautiful and intuitive interface for capturing, annotating, and managing screenshots — completely free and open source.
+ZeonShot is a lightweight, native macOS screenshot application built with SwiftUI. Inspired by CleanShot X, it provides a beautiful and intuitive interface for capturing, annotating, and managing screenshots — completely free and open source.
 
-> **This is a fork** of [DodoApps/dodoshot](https://github.com/DodoApps/dodoshot) (MIT). Main differences:
+> **ZeonShot is based on [DodoShot](https://github.com/DodoApps/dodoshot)** (MIT). Main differences:
 > - Capture through ScreenCaptureKit (macOS 26+), Swift 6 with strict concurrency
 > - Blur and pixelate really hide information in saved images, plus one-click hiding of emails, card numbers, IBANs, keys and phone numbers
 > - Crop, spotlight, resize handles, full undo/redo and single-key tool shortcuts in the editor
 > - Shortcuts keep working while another app holds Secure Keyboard Entry
 > - Signed with a Developer ID and notarized by Apple — no `xattr` workaround needed
 >
-> It uses its own bundle ID (`com.selimozbas.dodoshot`), so it can be installed next to the original.
+> It uses its own bundle ID (`com.selimozbas.zeonshot`), so it can be installed next to DodoShot. Projects are saved as `.zeon`; DodoShot's `.dodo` projects open too.
 
 ## Features
 
@@ -107,33 +107,33 @@ DodoShot is a lightweight, native macOS screenshot application built with SwiftU
 
 ### Requirements
 - macOS 26.0 or later
-- Accessibility permission (optional) — lets DodoShot use ⌘⇧3/4/5 without turning off macOS's screenshot shortcuts
+- Accessibility permission (optional) — lets ZeonShot use ⌘⇧3/4/5 without turning off macOS's screenshot shortcuts
 - Screen Recording permission
 
 ### Download DMG
-1. Download the latest DMG from [Releases](https://github.com/selimozbas/dodoshot/releases)
-2. Open the DMG and drag DodoShot to Applications
-3. Launch DodoShot and allow Screen Recording when asked
+1. Download the latest DMG from [Releases](https://github.com/selimozbas/zeonshot/releases)
+2. Open the DMG and drag ZeonShot to Applications
+3. Launch ZeonShot and allow Screen Recording when asked
 
 The app is signed with a Developer ID and notarized by Apple, so it opens without warnings.
 
 ### Build from source
 1. Clone the repository:
    ```bash
-   git clone https://github.com/selimozbas/dodoshot.git
-   cd dodoshot
+   git clone https://github.com/selimozbas/zeonshot.git
+   cd zeonshot
    ```
 
 2. Open in Xcode:
    ```bash
-   open DodoShot.xcodeproj
+   open ZeonShot.xcodeproj
    ```
 
 3. Build and run (⌘R)
 
 ## Usage
 
-1. Launch DodoShot — it runs in your menu bar
+1. Launch ZeonShot — it runs in your menu bar
 2. Click the menu bar icon or use keyboard shortcuts
 3. Select a capture mode
 4. After capture, the annotation editor opens — draw, hide sensitive information, crop, then save or copy
@@ -147,13 +147,13 @@ The app is signed with a Developer ID and notarized by Apple, so it opens withou
 | Window capture | ⌘⇧5 |
 | Fullscreen capture | ⌘⇧3 |
 
-Shortcuts can be customized in Settings → Hotkeys. macOS uses the same combinations for its own screenshot tool; allow Accessibility (optional) and DodoShot takes them over, or pick different shortcuts.
+Shortcuts can be customized in Settings → Hotkeys. macOS uses the same combinations for its own screenshot tool; allow Accessibility (optional) and ZeonShot takes them over, or pick different shortcuts.
 
 ## Project structure
 
 ```
-DodoShot/
-├── DodoShotApp.swift          # App entry point
+ZeonShot/
+├── ZeonShotApp.swift          # App entry point
 ├── Models/
 │   └── Screenshot.swift       # Data models
 ├── Views/
@@ -188,7 +188,7 @@ Contributions are welcome! Here's how you can help:
 ### Development setup
 1. Fork and clone the repository
 2. Open in Xcode 26+
-3. Build and run; run the tests with `xcodebuild test -project DodoShot.xcodeproj -scheme DodoShot -destination 'platform=macOS'`
+3. Build and run; run the tests with `xcodebuild test -project ZeonShot.xcodeproj -scheme ZeonShot -destination 'platform=macOS'`
 4. Make your changes
 5. Test thoroughly
 6. Submit a PR
@@ -211,4 +211,4 @@ Contributions are welcome! Here's how you can help:
 
 ## License
 
-DodoShot is released under the MIT License. See [LICENSE](LICENSE) for details. The original project is © 2025 Bluewave Labs ([DodoApps/dodoshot](https://github.com/DodoApps/dodoshot)); changes in this fork are © 2026 Selim Ozbas.
+ZeonShot is released under the MIT License. See [LICENSE](LICENSE) for details. It is based on DodoShot, © 2025 Bluewave Labs ([DodoApps/dodoshot](https://github.com/DodoApps/dodoshot)); ZeonShot's changes are © 2026 Selim Ozbas.
